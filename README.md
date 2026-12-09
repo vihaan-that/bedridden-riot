@@ -213,8 +213,19 @@ No biotech degree, so I went straight to the sources the professionals use and l
 ## See it
 
 The graph is explored on a local node-graph board (`python3 -I tools/graph_serve.py`). Every card shows where it
-came from, and every wire is an edge with a quoted source. Screenshots of the board run on my own medicines and
-genes, so they stay in the private copy. A demo build on a fictional persona ([`examples/`](examples/)) is next.
+came from, and every wire is an edge with a quoted source.
+
+> **Example data.** These screenshots run on a cut-down copy of my own data: my supplements, my pharmacogenomic
+> results and my ME/CFS symptoms. My prescriptions and anything psychiatric were removed before the build.
+
+![Example: my stack of supplements, each with its safety rating and clashes](docs/img/example-my-stack.jpg)
+
+| | |
+|---|---|
+| ![Example: genes, the enzymes they change, and the medicines on those enzymes](docs/img/example-genes.jpg) | ![Example: every symptom tracked, with what helps and what makes it worse](docs/img/example-symptoms.jpg) |
+| **Genes → enzymes → medicines.** Pharmacogenomic results wired to the enzymes they change, and on to the medicines that depend on them. | **Symptoms.** Each card lists what's in the stack now, what the guide links to it, and what may make it worse. |
+| ![Example: post-exertional malaise flowchart, options ranked worst clash first](docs/img/example-pem-flowchart.jpg) | ![Example: profile viewer with a safety rating, its drivers and coverage gaps](docs/img/example-profile-viewer.jpg) |
+| **A symptom's flowchart.** For post-exertional malaise, every option the guide links to it, ranked worst clash first against the stack, with the quote behind each clash. | **Profile viewer.** One card per intervention: the rating, its drivers worst first, mechanism, enzymes, gene links, and where data is missing. |
 
 There's also a plain-language page I wrote for family and friends, about what this illness is doing:
 
