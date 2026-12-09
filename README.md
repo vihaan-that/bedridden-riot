@@ -26,9 +26,10 @@ Two days of work a week, five days horizontal paying for them. In my last check 
 A trip to the theatre and a walk round a mall cost me a crash. So did a movie that night. Then a whole day went
 for no reason at all.
 
-That's ME/CFS: the bill for effort arrives later, and it's always bigger than the effort was. So the job is
-simple to say and hard to do: **spend energy carefully, and don't take anything that makes it worse.** This repo
-is how I do the second half properly.
+That's ME/CFS, living with a life where every moment, and choice must be paid back for in time and vigour. Life where
+every moment counts as 2, sure it makes you feel more grateful for every moment you're alive, but it also means every
+dream, emotion, and movement is paid for with the sand running out of your hourglass. The emptiness and weakness of realising
+a life that is slipping past your grip, knowing there's no help coming.
 
 ## Want in?
 
