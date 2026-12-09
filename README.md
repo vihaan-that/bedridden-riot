@@ -10,6 +10,8 @@ Waiting for the system to catch up wasn't a plan, so I built the tool I needed:
 
 This is riot against the plague that's been killing me, and I'm running out of time.
 
+**For research teams:** [how I work](#how-i-work-first-principles) · [validation](#validation) · [limitations](#limitations) · [open questions](#open-questions-id-work-on-with-a-lab)
+
 ![ME/CFS severity levels from mild to very severe, with where I am](docs/img/severity-stages.svg)
 
 > Not a substitute for a clinician. Prescription changes go through the prescriber.
@@ -42,6 +44,54 @@ This started as a one-person project. It doesn't have to stay one. I'm looking f
 - **anyone in India living with ME/CFS.** There are more of us than the zero anyone has counted.
 
 Find me on GitHub: [@vihaan-that](https://github.com/vihaan-that).
+
+---
+
+## How I work: first principles
+
+No biotech degree means no inherited shortcuts. So every part of this was rebuilt from what's actually true about
+the problem, not from how it's usually done.
+
+**Don't trust the input.** PDF text looks clean until you count it. A census of every unusual character in the
+guide's text layer found its fonts encoding the en dash as an invisible control character. "1–2 g/kg" was
+reading as "12 g/kg", a sixfold dosing error that any casual read would miss. Every such glyph was confirmed by
+rendering the page, then fixed in the parser, never in the output.
+
+**An interaction isn't a fact to look up, it's a consequence of mechanism.** A drug interaction was broken down
+into the mechanisms that cause it:
+- an enzyme one drug blocks and another depends on (R1);
+- a risk both drugs carry, such as a slowed heart or bleeding (R2);
+- a protein both act on, in the same or opposite direction (R3/R4).
+
+Each became an explicit rule, so a pair nobody has studied still gets a prediction, with the mechanism and the
+quotes that produced it. Then the predictions were tested against an independent database (see
+[Validation](#validation)).
+
+**Direction matters, and only mechanism gives it.** "CYP2C19 poor metabolizer" means opposite things for
+different drugs:
+- clopidogrel needs CYP2C19 to switch on, so it may barely work;
+- a drug CYP2C19 clears builds up instead.
+
+A lookup table says "interaction". Reasoning from the enzyme's role says which way it goes.
+
+**Errors aren't symmetric, so the scoring isn't either.** A false "safe" costs far more than a false "caution".
+So:
+- missing data is rated caution, never safe;
+- a rating takes the worst component, so one red flag can't be averaged away;
+- components are never added together, because no published framework supports that arithmetic.
+
+**A conclusion is a function of its evidence.** Every judgement stores a hash of the evidence it was based on.
+Change the evidence and the conclusion is marked stale automatically, instead of quietly outliving its basis.
+
+**Know how you found it.** Every one of the 812 surveyed papers is tagged by how it was found: cited by the guide,
+relevance search, pharmacokinetics, a specific drug pair, compounding, or sensing. That makes selection bias
+visible. Failed searches are logged, not dropped.
+
+**Read sentences, not keywords.** Drug labels are parsed clause by clause, with negations skipped: "is not a
+substrate of CYP3A4" must not create a CYP3A4 edge.
+
+**Separate generating from checking.** Ingest is deterministic (no model). AI is used only for judgement calls the
+rules can't settle, and every claim, from any source, passes the same script before it's committed.
 
 ---
 
@@ -409,6 +459,63 @@ Safety ratings were produced by mapping several clinical frameworks onto one sca
 Run against a person's own medicines and genotype, the graph flags a drug as unsafe only with the exact quote
 behind it. For example, clopidogrel in a CYP2C19 poor metabolizer is flagged from the FDA boxed warning and CPIC.
 
+## Validation
+
+The rules (R1 enzymes, R2 shared risk classes, R4 same target) were built from mechanism alone, and never see
+DDInter's severity ratings. DDInter is an independent, curated drug-interaction database. So the test is: across
+the **250 drug pairs DDInter covers**, does a rule flag the pair, and does that track DDInter's severity?
+
+| DDInter severity | Pairs | Flagged by a rule | Rate |
+|---|---:|---:|---:|
+| Major | 12 | 10 | **83%** |
+| Moderate | 80 | 52 | 65% |
+| Minor | 15 | 9 | 60% |
+| Unknown | 143 | 22 | 15% |
+
+The flag rate falls with severity: the more serious DDInter says an interaction is, the more likely mechanism alone
+found it. Pairs DDInter can't grade are flagged far less often.
+
+The two Major pairs the rules missed are the useful part:
+- **acyclovir + sirolimus** interact through the kidneys, and there is no renal-clearance or nephrotoxicity rule
+  yet;
+- **a QT-prolongation pair**: the risk class exists, but one drug's source text never tagged it.
+
+Both point at exactly what to build next.
+
+The rules also flagged **48 pairs DDInter has no record of at all**. Those aren't errors or discoveries; they're
+hypotheses with their mechanism attached, waiting for a review.
+
+**Caveats, stated up front:**
+- **Small numbers.** There are only 12 Major pairs, so treat the rates as a signal, not a performance claim.
+- **Not fully independent.** Both DDInter and the R2 risk classes ultimately draw on drug labels.
+- **Coverage-driven sample.** The pairs are the ones this project queried, not a random sample of all drug pairs.
+- **Reproducible.** Run `python3 -I tools/validate_rules.py` after a build. These numbers are from the 2026-12-04
+  build.
+
+## Limitations
+
+- **One patient, no clinical validation.** Ratings are rule outputs for one person's stack, not tested outcomes.
+- **Thin evidence for supplements.** 11 agents have no side-effect source, and 28 have no ChEMBL target, mostly
+  supplements. They're rated caution for that reason, which is honest but not informative.
+- **TREATME figures** are self-reported "moderate to much better" rates among people who tried a treatment. There
+  is no control group, so they are never used as efficacy.
+- **Mechanisms not yet modelled:** renal clearance, transporters beyond P-glycoprotein, and food effects.
+- **AI judgements** are cited and dated, but they're still judgements. They stay marked for review until a human
+  accepts them.
+
+## Open questions I'd work on with a lab
+
+1. **Benchmark the rules properly.** Measure precision and recall against a curated gold standard (for example
+   the Liverpool interaction checker or FDA DDI guidance), stratified by mechanism, with the misses analysed like
+   the two above.
+2. **N-of-1 trials for pacing.** Use a wearable (resting heart rate, heart-rate variability, activity) plus a crash
+   log to estimate one person's exertion threshold. Then test interventions against it with proper crossover
+   designs instead of anecdotes.
+3. **Model PEM triggers.** Physical, cognitive, sensory and orthostatic load all seem to cost energy. Which predict
+   a crash, and with what delay?
+4. **Extend the rule set:** renal clearance, transporters, and a QT model built from the CredibleMeds categories.
+   Then rerun the validation.
+
 ---
 
 ## Research methods
@@ -432,7 +539,7 @@ behind it. For example, clopidogrel in a CYP2C19 poor metabolizer is flagged fro
 
 | Path | What |
 |---|---|
-| `tools/` | the whole pipeline: ingest, fetch, build, rate, verify, walk, viewer export, what-if server |
+| `tools/` | the whole pipeline: ingest, fetch, build, rate, verify, validate, walk, viewer export, what-if server |
 | `analysis/` | the framework crosswalk (ORCA, Liverpool, DDInter, CPIC) and the symptom ↔ MedDRA term map |
 | `viewer/` | the profile viewer and the node-graph board (data files are generated) |
 | `examples/` | the shape of the personal layer, filled in for a fictional persona |
@@ -451,6 +558,7 @@ $PY -I tools/guide_ingest.py inbox/long-covid-treatment-guide.pdf plrc-rthm-2026
 python3 -I tools/pharm_fetch.py all
 python3 -I tools/graph_build.py
 python3 -I tools/cards_verify.py           # must exit 0
+python3 -I tools/validate_rules.py         # rules vs DDInter severity
 
 # 3. ask it things
 python3 -I tools/graph_walk.py pair nirmatrelvir-ritonavir sirolimus
