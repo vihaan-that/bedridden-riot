@@ -1,6 +1,6 @@
 # bedridden-riot
 
-**A DIY pharmacology rig for living with ME/CFS. Built from bed by me.**
+**A DIY pharmacology rig for living with ME/CFS. Built by me.**
 
 There's no ME/CFS clinic in India, no guideline, and most doctors here have never been taught the disease.
 Waiting for the system to catch up wasn't a plan, so I built the tool I needed:
@@ -8,11 +8,11 @@ Waiting for the system to catch up wasn't a plan, so I built the tool I needed:
 - every claim checked by a script;
 - the whole thing run against my own genes and my own stack.
 
-This is riot against the plague that's been killing me, and I'm running out of time.
+It's a riot against an illness that medicine here hasn't caught up with yet.
 
 **For research teams:** [how I work](#how-i-work-first-principles) · [validation](#validation) · [limitations](#limitations) · [open questions](#open-questions-id-work-on-with-a-lab)
 
-![ME/CFS severity levels from mild to very severe, with where I am](docs/img/severity-stages.svg)
+![ME/CFS severity levels from mild to very severe](docs/img/severity-stages.svg)
 
 > Not a substitute for a clinician. Prescription changes go through the prescriber.
 >
@@ -22,16 +22,15 @@ This is riot against the plague that's been killing me, and I'm running out of t
 
 ---
 
-## Where I'm at
+## Why I built this
 
-Two days of work a week, five days horizontal paying for them. In my last check I was lying down most of the day.
-A trip to the theatre and a walk round a mall cost me a crash. So did a movie that night. Then a whole day went
-for no reason at all.
+I live with ME/CFS. Its defining feature is that effort gets paid back later, often with interest. So managing it
+well comes down to two things: spending energy deliberately, and never adding anything that makes it worse. The
+first is a skill. The second turned out to be a research problem, and there was nobody here to hand it to, so I
+built the tooling myself.
 
-That's ME/CFS, living with a life where every moment, and choice must be paid back for in time and vigour. Life where
-every moment counts as 2, sure it makes you feel more grateful for every moment you're alive, but it also means every
-dream, emotion, and movement is paid for with the sand running out of your hourglass. The emptiness and weakness of realising
-a life that is slipping past your grip, knowing there's no help coming.
+It also taught me how I like to work: pick the problem that matters most, do it properly once, and make the
+result check itself.
 
 ## Want in?
 
@@ -130,10 +129,9 @@ Chart: The Quirky Kitty, [Wikimedia Commons](https://commons.wikimedia.org/wiki/
 
 ## The severity scale
 
-The chart at the top shows the four levels. NICE splits ME/CFS into four levels; Bell's 0–100 disability scale gives finer steps. People move both ways
-along it, and the usual way down is overspending: crash, recover a little lower, repeat. My check on 2026-12-07
-put me between moderate and severe.
-The point of everything here is to move left on that chart, not right.
+The chart at the top shows the four levels NICE uses; Bell's 0–100 disability scale gives finer steps. People
+move both ways along it, and the usual way down is overspending: crash, recover a little lower, repeat. Good
+management moves people left on that chart, and that's what this tooling is for.
 
 ## The far end of the scale
 
@@ -215,10 +213,10 @@ No biotech degree, so I went straight to the sources the professionals use and l
 The graph is explored on a local node-graph board (`python3 -I tools/graph_serve.py`). Every card shows where it
 came from, and every wire is an edge with a quoted source.
 
-> **Example data.** These screenshots run on a cut-down copy of my own data: my supplements, my pharmacogenomic
-> results and my ME/CFS symptoms. My prescriptions and anything psychiatric were removed before the build.
+> **Example data.** These screenshots run on a sample ME/CFS profile: a supplement stack, pharmacogenomic results
+> and a set of common ME/CFS symptoms.
 
-![Example: my stack of supplements, each with its safety rating and clashes](docs/img/example-my-stack.jpg)
+![Example: a supplement stack, each with its safety rating and clashes](docs/img/example-my-stack.jpg)
 
 | | |
 |---|---|
@@ -226,10 +224,6 @@ came from, and every wire is an edge with a quoted source.
 | **Genes → enzymes → medicines.** Pharmacogenomic results wired to the enzymes they change, and on to the medicines that depend on them. | **Symptoms.** Each card lists what's in the stack now, what the guide links to it, and what may make it worse. |
 | ![Example: post-exertional malaise flowchart, options ranked worst clash first](docs/img/example-pem-flowchart.jpg) | ![Example: profile viewer with a safety rating, its drivers and coverage gaps](docs/img/example-profile-viewer.jpg) |
 | **A symptom's flowchart.** For post-exertional malaise, every option the guide links to it, ranked worst clash first against the stack, with the quote behind each clash. | **Profile viewer.** One card per intervention: the rating, its drivers worst first, mechanism, enzymes, gene links, and where data is missing. |
-
-There's also a plain-language page I wrote for family and friends, about what this illness is doing:
-
-![Understanding my illness: a plain-language page for the people around me](docs/img/understanding-my-illness.png)
 
 ---
 

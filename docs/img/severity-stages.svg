@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" width="1200" height="560" font-family="Helvetica, Arial, sans-serif">
-  <title>The four severity levels of ME/CFS (NICE NG206), with where I am</title>
+  <title>The four severity levels of ME/CFS (NICE NG206)</title>
   <rect width="1200" height="560" fill="#0b0b0b"/>
   <text x="40" y="62" fill="#f5f5f5" font-family="Impact, 'Arial Black', sans-serif" font-size="40" letter-spacing="2">THE SLIDE</text>
   <text x="40" y="92" fill="#a3a3a3" font-size="17">ME/CFS severity levels, as described by NICE NG206 (2021). People move both ways. Overexertion is the usual way down.</text>
@@ -45,15 +45,10 @@
     <text x="871" y="324">a feeding tube.</text>
   </g>
 
-  <!-- where I am: between moderate and severe -->
-  <g>
-    <line x1="589" y1="118" x2="589" y2="360" stroke="#f5f5f5" stroke-width="2" stroke-dasharray="6 5"/>
-    <g transform="translate(589 392) rotate(-4)">
-      <rect x="-118" y="-26" width="236" height="52" rx="4" fill="none" stroke="#f5f5f5" stroke-width="3"/>
-      <text x="0" y="10" text-anchor="middle" fill="#f5f5f5" font-family="Impact, 'Arial Black', sans-serif" font-size="28" letter-spacing="2">I'M HERE</text>
-    </g>
-    <text x="589" y="446" text-anchor="middle" fill="#a3a3a3" font-size="15">my own check, 2026-12-07: lying down nearly all day, out a few times a week,</text>
-    <text x="589" y="468" text-anchor="middle" fill="#a3a3a3" font-size="15">self-care doable but costs rest, work cut right down</text>
+  <!-- what moves people along the scale -->
+  <g font-size="16" fill="#a3a3a3">
+    <text x="40" y="392">Roughly a quarter of people with ME/CFS are housebound or bedbound at some point (IOM, 2015).</text>
+    <text x="40" y="420">Where someone sits isn't fixed: pacing, careful treatment choices and avoiding crashes are how people move left.</text>
   </g>
 
   <g>
