@@ -1,0 +1,369 @@
+<title>ME/CFS Treatment Graph</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: three working panes (symptom roots → interventions → profile) under a sticky tab bar; stacks to one column on phones. */
+:root {
+  --bg: #f4f7f7; --surface: #ffffff; --sunk: #eaf0f0; --ink: #16232a; --muted: #566a72; --line: #d5e0e2;
+  --accent: #0e6f68; --accent-ink: #ffffff; --accent-soft: #d6efec;
+  --unsafe: #b42318; --unsafe-bg: #fdecea; --caution: #9a5b00; --caution-bg: #fdf1dc; --safe: #23704a; --safe-bg: #e3f4ea;
+  --prov: #6b4fa0; --prov-bg: #efe9f8;
+  --f-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --r: 8px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0e1417; --surface: #151e22; --sunk: #1b262b; --ink: #e1eaec; --muted: #94a7ae; --line: #27353b;
+  --accent: #3cc7b8; --accent-ink: #062523; --accent-soft: #183a37;
+  --unsafe: #ff8a7a; --unsafe-bg: #3a1a17; --caution: #f2b552; --caution-bg: #33270f; --safe: #6fd39b; --safe-bg: #15301f;
+  --prov: #b9a2ec; --prov-bg: #2a2340; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0e1417; --surface: #151e22; --sunk: #1b262b; --ink: #e1eaec; --muted: #94a7ae; --line: #27353b;
+  --accent: #3cc7b8; --accent-ink: #062523; --accent-soft: #183a37;
+  --unsafe: #ff8a7a; --unsafe-bg: #3a1a17; --caution: #f2b552; --caution-bg: #33270f; --safe: #6fd39b; --safe-bg: #15301f;
+  --prov: #b9a2ec; --prov-bg: #2a2340; color-scheme: dark; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.5; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
+.wrap { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+header { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line); }
+.hbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding-block: 12px 0; }
+h1 { font-size: 1.25rem; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+.meta { color: var(--muted); font-size: 0.82rem; font-family: var(--f-mono); }
+nav { display: flex; gap: 4px; margin-left: auto; }
+nav a { color: var(--muted); text-decoration: none; padding: 8px 12px 10px; border-bottom: 3px solid transparent; font-weight: 700; font-size: 0.92rem; }
+nav a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--accent); }
+nav a:focus-visible, button:focus-visible, .row:focus-visible, select:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+main { padding-block: 16px 32px; }
+.panes { display: grid; grid-template-columns: 240px minmax(260px, 340px) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 1080px) { .panes { grid-template-columns: 220px minmax(0, 1fr); } .panes .detail { grid-column: 1 / -1; } }
+@media (max-width: 680px) { .panes { grid-template-columns: minmax(0, 1fr); } nav { margin-left: 0; width: 100%; } }
+.pane { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); min-width: 0; }
+.pane > h2 { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0; padding: 12px 14px 8px; border-bottom: 1px solid var(--line); }
+.list { display: flex; flex-direction: column; max-height: 72vh; overflow-y: auto; }
+@media (max-width: 680px) { .list { max-height: 46vh; } }
+.row { display: grid; gap: 2px 8px; padding: 10px 14px; border-bottom: 1px solid var(--line); cursor: pointer; background: none; border-left: 3px solid transparent; text-align: left; color: inherit; font: inherit; width: 100%; }
+.row:hover { background: var(--sunk); }
+.row[aria-selected="true"] { background: var(--accent-soft); border-left-color: var(--accent); }
+.row .t { font-weight: 700; min-width: 0; overflow-wrap: anywhere; }
+.row .s { color: var(--muted); font-size: 0.84rem; overflow-wrap: anywhere; }
+.irow { grid-template-columns: auto minmax(0, 1fr); align-items: start; }
+.pill { display: inline-flex; align-items: center; gap: 4px; font-family: var(--f-mono); font-size: 0.74rem; font-weight: 500; padding: 2px 7px; border-radius: 999px; white-space: nowrap; }
+.pill.unsafe { color: var(--unsafe); background: var(--unsafe-bg); }
+.pill.caution { color: var(--caution); background: var(--caution-bg); }
+.pill.safe { color: var(--safe); background: var(--safe-bg); }
+.pill.prov { color: var(--prov); background: var(--prov-bg); }
+.chip { display: inline-block; font-size: 0.74rem; padding: 1px 7px; border-radius: 4px; background: var(--sunk); color: var(--muted); white-space: nowrap; }
+.chip.acc { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.detail { padding: 18px; }
+.detail h2 { font-size: 1.45rem; margin: 0 0 4px; text-wrap: balance; }
+.detail h3 { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 22px 0 8px; }
+.verdict { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 14px; align-items: center; padding: 14px; border-radius: var(--r); margin-top: 12px; }
+.verdict.unsafe { background: var(--unsafe-bg); } .verdict.caution { background: var(--caution-bg); } .verdict.safe { background: var(--safe-bg); }
+.big { font-family: var(--f-mono); font-size: 2rem; font-weight: 500; line-height: 1; }
+.verdict.unsafe .big { color: var(--unsafe); } .verdict.caution .big { color: var(--caution); } .verdict.safe .big { color: var(--safe); }
+.verdict .h { font-weight: 700; }
+.comps { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+.comp { background: var(--sunk); border-radius: 6px; padding: 8px 10px; }
+.comp .l { font-size: 0.76rem; color: var(--muted); }
+.meter { display: flex; gap: 3px; margin-top: 4px; }
+.meter i { flex: 1; height: 6px; border-radius: 2px; background: var(--line); }
+.meter i.on.c1, .meter i.on.c2 { background: var(--safe); } .meter i.on.c3 { background: var(--caution); } .meter i.on.c4, .meter i.on.c5 { background: var(--unsafe); }
+.drv { display: grid; grid-template-columns: 2.4rem minmax(0, 1fr); gap: 2px 10px; padding: 8px 0; border-top: 1px solid var(--line); }
+.drv .n { font-family: var(--f-mono); font-weight: 500; }
+.drv .n.c4, .drv .n.c5 { color: var(--unsafe); } .drv .n.c3 { color: var(--caution); } .drv .n.c1, .drv .n.c2 { color: var(--safe); }
+.fw { font-size: 0.84rem; color: var(--muted); }
+q, .quote { display: block; font-family: var(--f-mono); font-size: 0.8rem; line-height: 1.45; color: var(--ink); background: var(--sunk); border-radius: 4px; padding: 6px 8px; margin-top: 4px; quotes: none; overflow-wrap: anywhere; }
+.src { font-family: var(--f-mono); font-size: 0.72rem; color: var(--muted); overflow-wrap: anywhere; }
+details { border-top: 1px solid var(--line); padding: 8px 0; }
+summary { cursor: pointer; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-weight: 700; }
+.edge { padding: 6px 0 6px 12px; border-left: 2px solid var(--line); margin: 6px 0; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+td.num { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+tbody tr { cursor: pointer; } tbody tr:hover { background: var(--sunk); }
+.scroll { overflow-x: auto; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+input[type="search"], select { font: inherit; padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); min-width: 0; }
+button.tg { font: inherit; font-size: 0.82rem; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); cursor: pointer; }
+button.tg[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.empty { color: var(--muted); padding: 14px; }
+.note { color: var(--muted); font-size: 0.84rem; max-width: 70ch; }
+footer { border-top: 1px solid var(--line); padding-block: 16px 28px; display: grid; gap: 8px; }
+.key { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 0.84rem; color: var(--muted); }
+.mute { color: var(--muted); }
+.reg-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 16px; align-items: start; }
+@media (max-width: 900px) { .reg-grid { grid-template-columns: minmax(0, 1fr); } }
+.pair { padding: 12px 14px; border-bottom: 1px solid var(--line); }
+.pair .ph { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-weight: 700; }
+@media (prefers-reduced-motion: no-preference) { .row, nav a { transition: background-color .12s ease, border-color .12s ease; } }
+</style>
+
+<header>
+  <div class="wrap hbar">
+    <h1>ME/CFS Treatment Graph</h1>
+    <span class="meta" id="meta">loading…</span>
+    <nav aria-label="Views">
+      <a href="#symptoms" data-view="symptoms">Symptoms</a>
+      <a href="#regimen" data-view="regimen">Current regimen</a>
+      <a href="#all" data-view="all">All interventions</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="v-symptoms" class="panes" aria-label="Symptom walk">
+    <div class="pane"><h2>Your symptoms</h2><div class="list" id="symList" role="listbox" aria-label="Symptoms"></div></div>
+    <div class="pane"><h2 id="intHead">Interventions</h2><div class="list" id="intList" role="listbox" aria-label="Interventions"></div></div>
+    <article class="pane detail" id="detail" aria-live="polite"><p class="empty">Pick an intervention to see its full profile.</p></article>
+  </section>
+
+  <section id="v-regimen" hidden aria-label="Current regimen">
+    <div class="reg-grid">
+      <div class="pane"><h2>What you take now</h2><div id="regList"></div></div>
+      <div class="pane"><h2>Edges between prescriptions and the rest of the regimen</h2><div id="pairList"></div></div>
+    </div>
+    <article class="pane detail" id="detail2" style="margin-top:16px" hidden></article>
+  </section>
+
+  <section id="v-all" hidden aria-label="All interventions">
+    <div class="pane">
+      <div class="tools">
+        <input type="search" id="q" placeholder="Search by name" aria-label="Search interventions">
+        <span class="chips" id="tierBtns"></span>
+        <select id="avSel" aria-label="Availability">
+          <option value="">Any availability</option><option value="owned">Owned products</option><option value="prescribed">Prescribed now</option>
+          <option value="otc">OTC (US status)</option><option value="prescriber">Needs prescriber</option><option value="procedure">Procedure / lifestyle</option>
+        </select>
+      </div>
+      <div class="scroll"><table><thead><tr><th>Intervention</th><th>Safety</th><th>Top concern</th><th>Kind</th><th>Availability</th><th>Helps</th></tr></thead><tbody id="allBody"></tbody></table></div>
+    </div>
+    <article class="pane detail" id="detail3" style="margin-top:16px" hidden></article>
+  </section>
+</main>
+
+<footer class="wrap">
+  <div class="key" id="key"></div>
+  <p class="note" id="note"></p>
+  <p class="note">Every line traces to a quoted source in the repo (graph/edges.jsonl, cards/profiles/). TREATME figures are self-reported, uncontrolled rates among people who tried a treatment, never efficacy.</p>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var D = null, state = { sym: null, agent: null, tiers: { unsafe: true, caution: true, safe: true } };
+  var AV = { prescribed: "prescribed now", owned: "owned product", otc: "OTC (US status)", prescriber: "needs prescriber", procedure: "procedure / lifestyle" };
+  var TYPE = { interacts: "interaction", pk_raises: "raises its levels", pk_lowers: "lowers its levels", additive_risk: "same risk class", opposing: "opposite action", duplicate: "same target", synergy: "synergy", complementary: "complementary (hypothesis)" };
+  function el(tag, attrs, kids) {
+    var e = document.createElement(tag);
+    if (attrs) for (var k in attrs) { if (k === "text") e.textContent = attrs[k]; else if (k === "cls") e.className = attrs[k]; else e.setAttribute(k, attrs[k]); }
+    (kids || []).forEach(function (c) { if (c) e.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
+    return e;
+  }
+  function symName(id) { var s = D.symptoms.find(function (x) { return x.id === id; }); return s ? s.n : id.replace(/^sym-/, ""); }
+  function pill(sf) { if (!sf || !sf.t) return el("span", { cls: "pill", text: "?" }); return el("span", { cls: "pill " + sf.t, text: sf.t + " " + sf.s + "/5" }); }
+  function meter(c) { var m = el("div", { cls: "meter", "aria-label": c + " of 5" }); for (var i = 1; i <= 5; i++) m.appendChild(el("i", { cls: i <= c ? "on c" + c : "" })); return m; }
+
+  function renderSymptoms() {
+    var L = document.getElementById("symList"); L.textContent = "";
+    var ss = D.symptoms.slice().sort(function (a, b) { return (b.pr ? 1 : 0) - (a.pr ? 1 : 0) || b.ch.length - a.ch.length; });
+    ss.forEach(function (s) {
+      var r = el("button", { cls: "row", role: "option", "aria-selected": String(state.sym === s.id) }, [
+        el("span", { cls: "t", text: s.n }),
+        el("span", { cls: "s", text: (s.pr ? "priority: " + s.pr + " · " : "") + s.ch.length + " interventions" })]);
+      r.addEventListener("click", function () { state.sym = s.id; renderSymptoms(); renderInterventions(); });
+      L.appendChild(r);
+    });
+  }
+  function renderInterventions() {
+    var L = document.getElementById("intList"); L.textContent = "";
+    var s = D.symptoms.find(function (x) { return x.id === state.sym; });
+    document.getElementById("intHead").textContent = s ? "Helps: " + s.n : "Interventions";
+    if (!s) return;
+    if (!s.ch.length) { L.appendChild(el("p", { cls: "empty", text: "The guide links no intervention to this symptom. Measures to track: " + s.ms.join(", ") + "." })); }
+    s.ch.forEach(function (c) {
+      var A = D.agents[c.a];
+      var sub = [AV[A.av]];
+      if (c.cf) sub.push(c.cf + " regimen edge" + (c.cf > 1 ? "s" : ""));
+      if (c.tr.length) sub.push("TREATME " + c.tr[0].p + "% of " + c.tr[0].n + " (self-reported)");
+      var r = el("button", { cls: "row irow", role: "option", "aria-selected": String(state.agent === c.a) }, [
+        pill(A.sf), el("span", { cls: "t", text: A.n }), el("span"), el("span", { cls: "s", text: sub.join(" · ") })]);
+      r.addEventListener("click", function () { state.agent = c.a; renderInterventions(); renderDetail("detail", c.a); });
+      L.appendChild(r);
+    });
+    if (s.wb.length) L.appendChild(el("p", { cls: "empty", text: "Current regimen agents with a worsening edge to this symptom: " + s.wb.join(", ") + "." }));
+  }
+
+  function renderDetail(target, a) {
+    var box = document.getElementById(target); box.hidden = false; box.textContent = "";
+    var A = D.agents[a], sf = A.sf || {};
+    box.appendChild(el("h2", { text: A.n }));
+    var chips = el("div", { cls: "chips" }, [el("span", { cls: "chip acc", text: AV[A.av] }), el("span", { cls: "chip", text: A.k }), A.c ? el("span", { cls: "chip", text: A.c }) : null]);
+    (A.cls || []).forEach(function (c) { chips.appendChild(el("span", { cls: "chip", text: "class: " + c.replace(/_/g, " ") })); });
+    box.appendChild(chips);
+    if (A.prod.length) box.appendChild(el("p", { cls: "mute", text: "In: " + A.prod.map(function (p) { return p.n + (p.a != null ? " (" + p.a + " " + (p.u || "") + ")" : ""); }).join("; ") }));
+    var v = el("div", { cls: "verdict " + (sf.t || "") }, [el("span", { cls: "big", text: (sf.s || "?") + "/5" }), el("span", { cls: "h", text: sf.h || "" })]);
+    box.appendChild(v);
+    var comps = el("div", { cls: "comps" });
+    var byComp = {};
+    (sf.d || []).forEach(function (d) { byComp[d.cp] = Math.max(byComp[d.cp] || 0, d.c); });
+    ["regimen interaction", "gene data", "founder symptoms", "boxed warning", "data coverage"].forEach(function (k) {
+      if (byComp[k]) comps.appendChild(el("div", { cls: "comp" }, [el("div", { cls: "l", text: k }), meter(byComp[k])]));
+    });
+    box.appendChild(comps);
+    box.appendChild(el("h3", { text: "Why: drivers, worst first (" + sf.nd + ")" }));
+    (sf.d || []).forEach(function (d) {
+      box.appendChild(el("div", { cls: "drv" }, [el("span", { cls: "n c" + d.c, text: d.c + "/5" }), el("div", null, [
+        el("div", null, [el("b", { text: d.cp }), d.o ? " with " + (d.o.indexOf("sym-") === 0 ? symName(d.o) : d.o) : "", d.p ? " " : "", d.p ? el("span", { cls: "pill prov", text: "provisional" }) : null]),
+        el("div", { cls: "fw", text: d.f }), d.q ? el("q", { text: d.q }) : null, d.s ? el("div", { cls: "src", text: d.s }) : null])]));
+    });
+    if (sf.pend) box.appendChild(el("p", { cls: "note", text: sf.pend + " case(s) for this intervention wait for a literature judgement; they count as provisional caution meanwhile." }));
+    if (sf.u && sf.u.length) {
+      box.appendChild(el("h3", { text: "Gene results waiting for rsIDs" }));
+      sf.u.forEach(function (u) { box.appendChild(el("div", { cls: "edge" }, [el("b", { text: u.g + (u.v ? " " + u.v : "") + (u.al ? " (" + u.al + ")" : "") }), el("q", { text: u.q })])); });
+    }
+    // regimen and other agents
+    var types = {}; Object.keys(A.ix).forEach(function (o) { A.ix[o].forEach(function (x) { types[x.t] = true; }); });
+    if (Object.keys(A.ix).length) {
+      box.appendChild(el("h3", { text: "Edges to other interventions" }));
+      var bar = el("div", { cls: "chips" }); var on = {}; Object.keys(types).forEach(function (t) { on[t] = true; });
+      var holder = el("div");
+      Object.keys(types).forEach(function (t) {
+        var b = el("button", { cls: "tg", type: "button", "aria-pressed": "true", text: TYPE[t] || t });
+        b.addEventListener("click", function () { on[t] = !on[t]; b.setAttribute("aria-pressed", String(on[t])); draw(); });
+        bar.appendChild(b);
+      });
+      box.appendChild(bar); box.appendChild(holder);
+      var draw = function () {
+        holder.textContent = "";
+        Object.keys(A.ix).forEach(function (o) {
+          var es = A.ix[o].filter(function (x) { return on[x.t]; }); if (!es.length) return;
+          var inReg = D.rx.indexOf(o) >= 0 ? "current Rx" : D.owned.indexOf(o) >= 0 ? "owned" : null;
+          var det = el("details", null, [el("summary", null, [el("span", { text: (D.agents[o] || {}).n || o }), inReg ? el("span", { cls: "chip acc", text: inReg }) : null,
+            el("span", { cls: "chip", text: es.map(function (x) { return (TYPE[x.t] || x.t) + (x.l ? ": " + x.l : ""); }).slice(0, 3).join(" · ") })])]);
+          es.forEach(function (x) {
+            det.appendChild(el("div", { cls: "edge" }, [el("div", { cls: "fw", text: (TYPE[x.t] || x.t) + (x.r ? " (rule " + x.r + ")" : "") + " · " + x.b + (x.l ? " · " + x.l : "") }),
+              x.q ? el("q", { text: x.q }) : el("div", { cls: "src", text: "derived from two sourced edges; see graph/edges.jsonl" }), x.s ? el("div", { cls: "src", text: x.s }) : null]));
+          });
+          if (inReg) det.open = es.some(function (x) { return /avoid|Major/.test(String(x.l)); });
+          holder.appendChild(det);
+        });
+      };
+      draw();
+    }
+    var two = el("div", { cls: "two" });
+    var sy = el("div", null, [el("h3", { text: "Your symptoms" })]);
+    sy.appendChild(el("p", null, [el("b", { text: "Guide says it helps: " }), A.addr.length ? A.addr.map(symName).join(", ") : "none of your symptom cards"]));
+    var w = Object.keys(A.wor);
+    sy.appendChild(el("p", null, [el("b", { text: "May worsen (founder, guide or label warnings): " }), w.length ? w.map(function (k) { return symName(k) + " (" + A.wor[k].join(", ") + ")"; }).join("; ") : "none found"]));
+    if (A.lst.length) sy.appendChild(el("p", { cls: "mute", text: "Also in adverse-reaction lists: " + A.lst.map(symName).join(", ") }));
+    two.appendChild(sy);
+    var pg = el("div", null, [el("h3", { text: "Your genes" })]);
+    if (!A.pgx.length) pg.appendChild(el("p", { cls: "mute", text: "No PGx edge for this intervention." }));
+    A.pgx.forEach(function (p) { pg.appendChild(el("div", { cls: "edge" }, [el("b", { text: p.g + " · " + p.t.replace("pgx_", "").replace("pgx", "card") + (p.l ? " · " + p.l : "") }), p.m ? el("div", { cls: "src", text: p.m + (p.v ? " · " + p.v : "") }) : null, p.q ? el("q", { text: p.q }) : null])); });
+    two.appendChild(pg);
+    box.appendChild(two);
+    var two2 = el("div", { cls: "two" });
+    var mc = el("div", null, [el("h3", { text: "Mechanism (ChEMBL)" })]);
+    if (!A.mech.length) mc.appendChild(el("p", { cls: "mute", text: "No ChEMBL mechanism." }));
+    A.mech.forEach(function (m) { mc.appendChild(el("p", null, [el("b", { text: (m.ac || "").toLowerCase() + " " }), m.tg + (m.g.length ? " (" + m.g.join(", ") + ")" : "")])); });
+    two2.appendChild(mc);
+    var ez = el("div", null, [el("h3", { text: "Enzymes and transporters" })]);
+    if (!A.enz.length) ez.appendChild(el("p", { cls: "mute", text: "No enzyme statement captured." }));
+    A.enz.forEach(function (x) { ez.appendChild(el("p", null, [el("b", { text: x.e }), " " + x.r.replace("_", " ") + " · " + x.st])); });
+    two2.appendChild(ez);
+    box.appendChild(two2);
+    A.g.forEach(function (g) {
+      box.appendChild(el("h3", { text: "Guide: " + g.nm }));
+      box.appendChild(el("p", null, [el("b", { text: "Helpful for: " }), (g.hf || []).join(", ")]));
+      if (g.nt) box.appendChild(el("p", { cls: "note", text: g.nt }));
+      if (g.tr.length) box.appendChild(el("p", { cls: "mute", text: "TREATME (self-reported, uncontrolled): " + g.tr.map(function (t) { return t.percent + "% of n=" + t.n + (t.population ? " (" + t.population + ")" : ""); }).join("; ") }));
+    });
+    if (A.gaps.length) { box.appendChild(el("h3", { text: "Coverage gaps" })); box.appendChild(el("p", { cls: "note", text: A.gaps.join(" · ") })); }
+    if (target !== "detail") box.scrollIntoView({ block: "start", behavior: "smooth" });
+  }
+
+  function renderRegimen() {
+    var L = document.getElementById("regList"); L.textContent = "";
+    D.rx.concat(D.owned).sort(function (a, b) { return (D.agents[b].sf.s || 0) - (D.agents[a].sf.s || 0); }).forEach(function (a) {
+      var A = D.agents[a];
+      var r = el("button", { cls: "row irow" }, [pill(A.sf), el("span", { cls: "t", text: A.n + (D.rx.indexOf(a) >= 0 ? " (Rx)" : "") }), el("span"), el("span", { cls: "s", text: (A.sf.h || "").replace(/^\w+ \(\d\/5\): /, "") })]);
+      r.addEventListener("click", function () { renderDetail("detail2", a); });
+      L.appendChild(r);
+    });
+    var P = document.getElementById("pairList"); P.textContent = "";
+    var seen = {}, pairs = [];
+    var rank = function (l) { return /avoid|Major/.test(String(l)) ? 0 : /caution|Moderate/.test(String(l)) ? 1 : /Minor/.test(String(l)) ? 2 : /none/.test(String(l)) ? 4 : 3; };
+    D.rx.forEach(function (a) {
+      Object.keys(D.agents[a].ix).forEach(function (o) {
+        if (D.rx.indexOf(o) < 0 && D.owned.indexOf(o) < 0) return;
+        var k = [a, o].sort().join("+"); if (seen[k]) return; seen[k] = true;
+        var es = D.agents[a].ix[o].filter(function (x) { return x.t !== "synergy" && x.t !== "complementary"; });
+        if (es.length) pairs.push({ a: a, o: o, es: es, r: Math.min.apply(null, es.map(function (x) { return rank(x.l); })) });
+      });
+    });
+    pairs.sort(function (x, y) { return x.r - y.r || x.a.localeCompare(y.a); });
+    pairs.forEach(function (p) {
+      var lab = ["avoid / Major", "caution / Moderate", "Minor", "derived only", "label: no interaction"][p.r];
+      var d = el("div", { cls: "pair" }, [el("div", { cls: "ph" }, [el("span", { cls: "pill " + (p.r === 0 ? "unsafe" : p.r === 1 ? "caution" : "safe"), text: lab }), el("span", { text: D.agents[p.a].n + " + " + D.agents[p.o].n })])]);
+      p.es.slice(0, 3).forEach(function (x) { d.appendChild(el("div", { cls: "edge" }, [el("div", { cls: "fw", text: (TYPE[x.t] || x.t) + " · " + x.b + (x.l ? " · " + x.l : "") }), x.q ? el("q", { text: x.q }) : null])); });
+      P.appendChild(d);
+    });
+    var ph = el("div", { cls: "pair" }, [el("div", { cls: "ph", text: "Your enzyme phenotypes" })]);
+    D.phenotypes.forEach(function (p) { ph.appendChild(el("p", { cls: "note", text: p.g + ": " + p.p + " (" + p.e + ")" })); });
+    ph.appendChild(el("p", { cls: "note", text: "Genotypes on file: " + D.genotypes.map(function (g) { return g.g + " " + g.r.join("/"); }).join(", ") + ". SNP results without rsIDs stay unresolved until the lab report is added." }));
+    P.appendChild(ph);
+  }
+
+  function renderAll() {
+    var B = document.getElementById("allBody"); B.textContent = "";
+    var q = (document.getElementById("q").value || "").toLowerCase(), av = document.getElementById("avSel").value;
+    Object.keys(D.agents).map(function (a) { return [a, D.agents[a]]; })
+      .filter(function (x) { var A = x[1]; return state.tiers[A.sf.t] && (!q || (A.n + " " + x[0]).toLowerCase().indexOf(q) >= 0) && (!av || A.av === av); })
+      .sort(function (x, y) { return (y[1].sf.s || 0) - (x[1].sf.s || 0) || x[1].n.localeCompare(y[1].n); })
+      .forEach(function (x) {
+        var a = x[0], A = x[1];
+        var tr = el("tr", { tabindex: "0" }, [el("td", null, [el("b", { text: A.n })]), el("td", null, [pill(A.sf)]),
+          el("td", { cls: "mute", text: (A.sf.h || "").replace(/^\w+ \(\d\/5\): /, "") }), el("td", { text: A.k }), el("td", { text: AV[A.av] }), el("td", { cls: "num", text: String(A.addr.length) })]);
+        var go = function () { renderDetail("detail3", a); };
+        tr.addEventListener("click", go); tr.addEventListener("keydown", function (e) { if (e.key === "Enter") go(); });
+        B.appendChild(tr);
+      });
+  }
+
+  function route() {
+    var v = (location.hash || "#symptoms").slice(1); if (["symptoms", "regimen", "all"].indexOf(v) < 0) v = "symptoms";
+    ["symptoms", "regimen", "all"].forEach(function (k) { document.getElementById("v-" + k).hidden = k !== v; });
+    document.querySelectorAll("nav a").forEach(function (a) { if (a.dataset.view === v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  }
+
+  function boot(data) {
+    D = data;
+    document.getElementById("meta").textContent = "built " + D.built + " · " + D.counts.nodes + " nodes · " + D.counts.edges + " edges · " + Object.keys(D.agents).length + " interventions";
+    document.getElementById("note").textContent = D.note;
+    var K = document.getElementById("key");
+    ["unsafe", "caution", "safe"].forEach(function (t) { K.appendChild(el("span", null, [el("span", { cls: "pill " + t, text: t }), " " + D.key[t]])); });
+    var TB = document.getElementById("tierBtns");
+    ["unsafe", "caution", "safe"].forEach(function (t) {
+      var b = el("button", { cls: "tg", type: "button", "aria-pressed": "true", text: t });
+      b.addEventListener("click", function () { state.tiers[t] = !state.tiers[t]; b.setAttribute("aria-pressed", String(state.tiers[t])); renderAll(); });
+      TB.appendChild(b);
+    });
+    document.getElementById("q").addEventListener("input", renderAll);
+    document.getElementById("avSel").addEventListener("change", renderAll);
+    var first = D.symptoms.find(function (s) { return s.id === "sym-unrefreshing-sleep"; }) || D.symptoms[0];
+    state.sym = first.id;
+    renderSymptoms(); renderInterventions();
+    if (first.ch.length) { state.agent = first.ch[0].a; renderInterventions(); renderDetail("detail", first.ch[0].a); }
+    renderRegimen(); renderAll(); route();
+    window.addEventListener("hashchange", route);
+  }
+  fetch("data.json").then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(boot).catch(function (e) {
+    document.getElementById("meta").textContent = "Could not load data.json (" + e.message + "). Republish the page with its data file.";
+  });
+})();
+</script>

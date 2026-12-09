@@ -1,0 +1,941 @@
+[
+ {
+  "id": "naltrexone-low-dose",
+  "name": "low dose naltrexone",
+  "kind": "drug",
+  "cls": "opioid antagonist",
+  "cards": [
+   "plrc-rthm-2026-low-dose-naltrexone-ldn"
+  ],
+  "fda": [
+   "naltrexone"
+  ],
+  "match": [
+   "naltrexone",
+   "LDN"
+  ],
+  "regimen": false,
+  "route": "ORAL"
+ },
+ {
+  "id": "propranolol",
+  "name": "propranolol",
+  "kind": "drug",
+  "cls": "beta blocker",
+  "cards": [
+   "plrc-rthm-2026-beta-blockers"
+  ],
+  "fda": [
+   "propranolol"
+  ],
+  "match": [
+   "propranolol"
+  ],
+  "regimen": false,
+  "route": "ORAL"
+ },
+ {
+  "id": "beta-blockers",
+  "name": "beta blocker",
+  "kind": "drug",
+  "cls": "beta blocker",
+  "cards": [
+   "plrc-rthm-2026-beta-blockers"
+  ],
+  "fda": [],
+  "match": [
+   "beta blocker",
+   "beta-blocker",
+   "atenolol",
+   "metoprolol",
+   "bisoprolol",
+   "nebivolol",
+   "carvedilol"
+  ],
+  "regimen": false,
+  "route": "ORAL"
+ },
+ {
+  "id": "ivabradine",
+  "name": "ivabradine",
+  "kind": "drug",
+  "cls": "HCN channel blocker",
+  "cards": [
+   "plrc-rthm-2026-ivabradine"
+  ],
+  "fda": [
+   "ivabradine"
+  ],
+  "match": [
+   "ivabradine"
+  ],
+  "regimen": false,
+  "route": "ORAL"
+ },
+ {
+  "id": "midodrine",
+  "name": "midodrine",
+  "kind": "drug",
+  "cls": "alpha-1 agonist",
+  "cards": [
+   "plrc-rthm-2026-midodrine"
+  ],
+  "fda": [
+   "midodrine"
+  ],
+  "match": [
+   "midodrine"
+  ],
+  "regimen": false,
+  "route": "ORAL"
+ },
+ {
+  "id": "pyridostigmine",
+  "name": "pyridostigmine",
+  "kind": "drug",
+  "cls": "cholinesterase inhibitor",
+  "cards": [
+   "plrc-rthm-2026-pyridostigmine-mestinon"
+  ],
+  "fda": [
+   "pyridostigmine"
+  ],
+  "match": [
+   "pyridostigmine",
+   "Mestinon"
+  ],
+  "regimen": false,
+  "route": "ORAL"
+ },
+ {
+  "id": "ketotifen",
+  "name": "ketotifen",
+  "kind": "drug",
+  "cls": "mast cell stabiliser / H1",
+  "cards": [
+   "plrc-rthm-2026-oral-ketotifen"
+  ],
+  "fda": [],
+  "match": [
+   "ketotifen"
+  ],
+  "regimen": false,
+  "route": "ORAL",
+  "fda_note": "US labels are ophthalmic only; oral ketotifen is compounded in the US (guide p11)"
+ },
+ {
+  "id": "cromolyn",
+  "name": "cromolyn sodium",
+  "kind": "drug",
+  "cls": "mast cell stabiliser",
+  "cards": [
+   "plrc-rthm-2026-cromolyn-sodium"
+  ],
+  "fda": [
+   "cromolyn"
+  ],
+  "match": [
+   "cromolyn",
+   "cromoglicate",
+   "cromoglycate"
+  ],
+  "regimen": false,
+  "route": "ORAL"
+ },
+ {
+  "id": "acyclovir",
+  "name": "acyclovir",
+  "kind": "drug",
+  "cls": "antiviral (herpes)",
+  "cards": [
+   "plrc-rthm-2026-acyclovir-zovirax",
+   "plrc-rthm-2026-antivirals-against-herpesvirus-reactivations"
+  ],
+  "fda": [
+   "acyclovir"
+  ],
+  "match": [
+   "acyclovir",
+   "aciclovir"
+  ],
+  "regimen": false,
+  "route": "ORAL"
+ },
+ {
+  "id": "valacyclovir",
+  "name": "valacyclovir",
+  "kind": "drug",
+  "cls": "antiviral (herpes)",
+  "cards": [
+   "plrc-rthm-2026-valacyclovir-valtrex",
+   "plrc-rthm-2026-antivirals-against-herpesvirus-reactivations"
+  ],
+  "fda": [
+   "valacyclovir"
+  ],
+  "match": [
+   "valacyclovir",
+   "valaciclovir"
+  ],
+  "regimen": false,
+  "route": "ORAL"
+ },
+ {
+  "id": "tenofovir",
+  "name": "tenofovir",
+  "kind": "drug",
+  "cls": "antiviral (nucleotide)",
+  "cards": [
+   "plrc-rthm-2026-tenofovir",
+   "plrc-rthm-2026-antivirals-against-herpesvirus-reactivations"
+  ],
+  "fda": [
+   "tenofovir disoproxil fumarate"
+  ],
+  "match": [
+   "tenofovir",
+   "Truvada"
+  ],
+  "regimen": false,
+  "route": "ORAL"
+ },
+ {
+  "id": "valganciclovir",
+  "name": "valganciclovir",
+  "kind": "drug",
+  "cls": "antiviral (herpes)",
+  "cards": [
+   "plrc-rthm-2026-valganciclovir-valcyte",
+   "plrc-rthm-2026-antivirals-against-herpesvirus-reactivations"
+  ],
+  "fda": [
+   "valganciclovir"
+  ],
+  "match": [
+   "valganciclovir",
+   "ganciclovir"
+  ],
+  "regimen": false,
+  "route": "ORAL"
+ },
+ {
+  "id": "nirmatrelvir-ritonavir",
+  "name": "nirmatrelvir ritonavir",
+  "kind": "drug",
+  "cls": "antiviral (SARS-CoV-2)",
+  "cards": [
+   "plrc-rthm-2026-extended-courses-of-paxlovid",
+   "plrc-rthm-2026-antivirals-against-sars-cov2-paxlovid-ensitrelvir"
+  ],
+  "fda": [
+   "nirmatrelvir and ritonavir"
+  ],
+  "match": [
+   "nirmatrelvir",
+   "Paxlovid"
+  ],
+  "regimen": false,
+  "route": "ORAL"
+ },
+ {
+  "id": "ensitrelvir",
+  "name": "ensitrelvir",
+  "kind": "drug",
+  "cls": "antiviral (SARS-CoV-2)",
+  "cards": [
+   "plrc-rthm-2026-ensitrelvir",
+   "plrc-rthm-2026-antivirals-against-sars-cov2-paxlovid-ensitrelvir"
+  ],
+  "fda": [],
+  "match": [
+   "ensitrelvir"
+  ],
+  "regimen": false,
+  "route": "ORAL"
+ },
+ {
+  "id": "maraviroc",
+  "name": "maraviroc",
+  "kind": "drug",
+  "cls": "CCR5 antagonist",
+  "cards": [
+   "plrc-rthm-2026-maraviroc"
+  ],
+  "fda": [
+   "maraviroc"
+  ],
+  "match": [
+   "maraviroc"
+  ],
+  "regimen": false,
+  "route": "ORAL"
+ },
+ {
+  "id": "clopidogrel",
+  "name": "clopidogrel",
+  "kind": "drug",
+  "cls": "antiplatelet",
+  "cards": [
+   "plrc-rthm-2026-clopidogrel-plavix"
+  ],
+  "fda": [
+   "clopidogrel"
+  ],
+  "match": [
+   "clopidogrel"
+  ],
+  "regimen": false,
+  "route": "ORAL"
+ },
+ {
+  "id": "immunoglobulin",
+  "name": "intravenous immunoglobulin",
+  "kind": "drug",
+  "cls": "immunoglobulin",
+  "cards": [
+   "plrc-rthm-2026-intravenous-immunoglobulin-ivig-and-subcutaneous-immunoglobulin"
+  ],
+  "fda": [
+   "human immunoglobulin g"
+  ],
+  "match": [
+   "immunoglobulin",
+   "IVIG",
+   "IVIg",
+   "SCIG"
+  ],
+  "regimen": false,
+  "route": "INTRAVENOUS"
+ },
+ {
+  "id": "sirolimus",
+  "name": "rapamycin",
+  "kind": "drug",
+  "cls": "mTOR inhibitor",
+  "cards": [
+   "plrc-rthm-2026-rapamycin"
+  ],
+  "fda": [
+   "sirolimus"
+  ],
+  "match": [
+   "rapamycin",
+   "sirolimus"
+  ],
+  "regimen": false,
+  "route": "ORAL"
+ },
+ {
+  "id": "aripiprazole-low-dose",
+  "name": "low dose aripiprazole",
+  "kind": "drug",
+  "cls": "atypical antipsychotic",
+  "cards": [
+   "plrc-rthm-2026-low-dose-aripiprazole-abilify"
+  ],
+  "fda": [
+   "aripiprazole"
+  ],
+  "match": [
+   "aripiprazole"
+  ],
+  "regimen": false,
+  "route": "ORAL"
+ },
+ {
+  "id": "modafinil",
+  "name": "modafinil",
+  "kind": "drug",
+  "cls": "wakefulness agent",
+  "cards": [
+   "plrc-rthm-2026-modafinil-provigil"
+  ],
+  "fda": [
+   "modafinil"
+  ],
+  "match": [
+   "modafinil",
+   "armodafinil"
+  ],
+  "regimen": false,
+  "route": "ORAL"
+ },
+ {
+  "id": "guanfacine",
+  "name": "guanfacine",
+  "kind": "drug",
+  "cls": "alpha-2A agonist",
+  "cards": [
+   "plrc-rthm-2026-guanfacine-nac"
+  ],
+  "fda": [
+   "guanfacine"
+  ],
+  "match": [
+   "guanfacine"
+  ],
+  "regimen": false,
+  "route": "ORAL"
+ },
+ {
+  "id": "n-acetylcysteine",
+  "name": "N-acetylcysteine",
+  "kind": "supplement",
+  "cls": "antioxidant",
+  "cards": [
+   "plrc-rthm-2026-guanfacine-nac"
+  ],
+  "fda": [
+   "acetylcysteine"
+  ],
+  "match": [
+   "acetylcysteine",
+   "N-acetylcysteine",
+   "NAC"
+  ],
+  "regimen": false,
+  "route": "ORAL"
+ },
+ {
+  "id": "trazodone",
+  "name": "trazodone",
+  "kind": "drug",
+  "cls": "SARI antidepressant",
+  "cards": [
+   "plrc-rthm-2026-trazodone"
+  ],
+  "fda": [
+   "trazodone"
+  ],
+  "match": [
+   "trazodone"
+  ],
+  "regimen": false,
+  "route": "ORAL"
+ },
+ {
+  "id": "glp1-agonists",
+  "name": "semaglutide tirzepatide GLP-1",
+  "kind": "drug",
+  "cls": "GLP-1 receptor agonist",
+  "cards": [
+   "plrc-rthm-2026-glp-1-receptor-agonists-tirzepatide-semaglutide"
+  ],
+  "fda": [
+   "semaglutide",
+   "tirzepatide"
+  ],
+  "match": [
+   "semaglutide",
+   "tirzepatide",
+   "GLP-1"
+  ],
+  "regimen": false,
+  "route": "ORAL"
+ },
+ {
+  "id": "nattokinase",
+  "name": "nattokinase",
+  "kind": "supplement",
+  "cls": "fibrinolytic enzyme",
+  "cards": [
+   "plrc-rthm-2026-nattokinase-and-lumbrokinase"
+  ],
+  "fda": [],
+  "match": [
+   "nattokinase"
+  ],
+  "regimen": false,
+  "route": "ORAL"
+ },
+ {
+  "id": "lumbrokinase",
+  "name": "lumbrokinase",
+  "kind": "supplement",
+  "cls": "fibrinolytic enzyme",
+  "cards": [
+   "plrc-rthm-2026-nattokinase-and-lumbrokinase"
+  ],
+  "fda": [],
+  "match": [
+   "lumbrokinase"
+  ],
+  "regimen": false,
+  "route": "ORAL"
+ },
+ {
+  "id": "h1-antihistamines",
+  "name": "H1 antihistamine cetirizine fexofenadine",
+  "kind": "drug",
+  "cls": "H1 antihistamine",
+  "cards": [
+   "plrc-rthm-2026-h1-blocking-antihistamines-cetirizine-fexofenadine-etc"
+  ],
+  "fda": [
+   "cetirizine",
+   "fexofenadine"
+  ],
+  "match": [
+   "antihistamine",
+   "cetirizine",
+   "fexofenadine",
+   "loratadine"
+  ],
+  "regimen": false,
+  "route": "ORAL"
+ },
+ {
+  "id": "famotidine",
+  "name": "famotidine",
+  "kind": "drug",
+  "cls": "H2 blocker",
+  "cards": [
+   "plrc-rthm-2026-famotidine"
+  ],
+  "fda": [
+   "famotidine"
+  ],
+  "match": [
+   "famotidine"
+  ],
+  "regimen": false,
+  "route": "ORAL"
+ },
+ {
+  "id": "oxaloacetate",
+  "name": "oxaloacetate",
+  "kind": "supplement",
+  "cls": "metabolic",
+  "cards": [
+   "plrc-rthm-2026-oxaloacetate"
+  ],
+  "fda": [],
+  "match": [
+   "oxaloacetate"
+  ],
+  "regimen": false,
+  "route": "ORAL"
+ },
+ {
+  "id": "nicotine-patch",
+  "name": "transdermal nicotine",
+  "kind": "drug",
+  "cls": "nicotinic agonist",
+  "cards": [
+   "plrc-rthm-2026-nicotine-patches"
+  ],
+  "fda": [
+   "nicotine"
+  ],
+  "match": [
+   "nicotine"
+  ],
+  "regimen": false,
+  "route": "TRANSDERMAL"
+ },
+ {
+  "id": "pacing",
+  "name": "pacing activity management",
+  "kind": "nonpharm",
+  "cls": "lifestyle",
+  "cards": [
+   "plrc-rthm-2026-pacing"
+  ],
+  "fda": [],
+  "match": [
+   "pacing"
+  ],
+  "regimen": false,
+  "route": "ORAL"
+ },
+ {
+  "id": "salt-fluid-loading",
+  "name": "salt fluid loading",
+  "kind": "nonpharm",
+  "cls": "lifestyle",
+  "cards": [
+   "plrc-rthm-2026-salt-and-fluid-loading"
+  ],
+  "fda": [],
+  "match": [
+   "salt",
+   "sodium",
+   "fluid"
+  ],
+  "regimen": false,
+  "route": "ORAL"
+ },
+ {
+  "id": "compression-garments",
+  "name": "compression garments",
+  "kind": "nonpharm",
+  "cls": "lifestyle",
+  "cards": [
+   "plrc-rthm-2026-compression-garments"
+  ],
+  "fda": [],
+  "match": [
+   "compression"
+  ],
+  "regimen": false,
+  "route": "ORAL"
+ },
+ {
+  "id": "lymphatic-drainage",
+  "name": "lymphatic drainage massage",
+  "kind": "nonpharm",
+  "cls": "lifestyle",
+  "cards": [
+   "plrc-rthm-2026-lymphatic-drainage-massage"
+  ],
+  "fda": [],
+  "match": [
+   "lymphatic"
+  ],
+  "regimen": false,
+  "route": "ORAL"
+ },
+ {
+  "id": "stellate-ganglion-block",
+  "name": "stellate ganglion block",
+  "kind": "nonpharm",
+  "cls": "procedure",
+  "cards": [
+   "plrc-rthm-2026-stellate-ganglion-sympathetic-field-blocks"
+  ],
+  "fda": [],
+  "match": [
+   "stellate ganglion"
+  ],
+  "regimen": false,
+  "route": "ORAL"
+ },
+ {
+  "id": "hbot",
+  "name": "hyperbaric oxygen therapy",
+  "kind": "nonpharm",
+  "cls": "procedure",
+  "cards": [
+   "plrc-rthm-2026-hyperbaric-oxygen-therapy-hbot"
+  ],
+  "fda": [],
+  "match": [
+   "hyperbaric"
+  ],
+  "regimen": false,
+  "route": "ORAL"
+ },
+ {
+  "id": "coq10",
+  "name": "coenzyme Q10",
+  "kind": "supplement",
+  "cls": "mitochondrial",
+  "cards": [],
+  "fda": [],
+  "match": [
+   "coenzyme Q10",
+   "CoQ10",
+   "ubiquinone",
+   "ubiquinol",
+   "ubidecarenone"
+  ],
+  "regimen": false,
+  "route": "ORAL"
+ },
+ {
+  "id": "l-arginine",
+  "name": "L-arginine",
+  "kind": "supplement",
+  "cls": "amino acid",
+  "cards": [],
+  "fda": [],
+  "match": [
+   "arginine"
+  ],
+  "regimen": false,
+  "route": "ORAL"
+ },
+ {
+  "id": "omega-3",
+  "name": "omega-3 fatty acids",
+  "kind": "supplement",
+  "cls": "fatty acid",
+  "cards": [],
+  "fda": [],
+  "match": [
+   "omega-3",
+   "omega 3",
+   "fish oil",
+   "EPA",
+   "DHA"
+  ],
+  "regimen": false,
+  "route": "ORAL"
+ },
+ {
+  "id": "selenium",
+  "name": "selenium",
+  "kind": "supplement",
+  "cls": "mineral",
+  "cards": [],
+  "fda": [],
+  "match": [
+   "selenium"
+  ],
+  "regimen": false,
+  "route": "ORAL"
+ },
+ {
+  "id": "zinc",
+  "name": "zinc",
+  "kind": "supplement",
+  "cls": "mineral",
+  "cards": [],
+  "fda": [],
+  "match": [
+   "zinc"
+  ],
+  "regimen": false,
+  "route": "ORAL"
+ },
+ {
+  "id": "methylcobalamin",
+  "name": "methylcobalamin vitamin B12",
+  "kind": "supplement",
+  "cls": "vitamin",
+  "cards": [],
+  "fda": [],
+  "match": [
+   "methylcobalamin",
+   "vitamin B12",
+   "cobalamin",
+   "B12"
+  ],
+  "regimen": false,
+  "route": "ORAL"
+ },
+ {
+  "id": "alpha-lipoic-acid",
+  "name": "alpha lipoic acid",
+  "kind": "supplement",
+  "cls": "antioxidant",
+  "cards": [],
+  "fda": [],
+  "match": [
+   "lipoic acid"
+  ],
+  "regimen": false,
+  "route": "ORAL"
+ },
+ {
+  "id": "benfotiamine",
+  "name": "benfotiamine thiamine",
+  "kind": "supplement",
+  "cls": "vitamin",
+  "cards": [],
+  "fda": [],
+  "match": [
+   "benfotiamine",
+   "thiamine"
+  ],
+  "regimen": false,
+  "route": "ORAL"
+ },
+ {
+  "id": "inositol",
+  "name": "inositol",
+  "kind": "supplement",
+  "cls": "vitamin-like",
+  "cards": [],
+  "fda": [],
+  "match": [
+   "inositol"
+  ],
+  "regimen": false,
+  "route": "ORAL"
+ },
+ {
+  "id": "chromium",
+  "name": "chromium picolinate",
+  "kind": "supplement",
+  "cls": "mineral",
+  "cards": [],
+  "fda": [],
+  "match": [
+   "chromium"
+  ],
+  "regimen": false,
+  "route": "ORAL"
+ },
+ {
+  "id": "pyridoxine",
+  "name": "pyridoxine vitamin B6",
+  "kind": "supplement",
+  "cls": "vitamin",
+  "cards": [],
+  "fda": [],
+  "match": [
+   "pyridoxine",
+   "vitamin B6"
+  ],
+  "regimen": false,
+  "route": "ORAL"
+ },
+ {
+  "id": "folic-acid",
+  "name": "folic acid folate",
+  "kind": "supplement",
+  "cls": "vitamin",
+  "cards": [],
+  "fda": [],
+  "match": [
+   "folic acid",
+   "folate"
+  ],
+  "regimen": false,
+  "route": "ORAL"
+ },
+ {
+  "id": "vitamin-d",
+  "name": "vitamin D3",
+  "kind": "supplement",
+  "cls": "vitamin",
+  "cards": [],
+  "fda": [],
+  "match": [
+   "vitamin D",
+   "cholecalciferol",
+   "D3"
+  ],
+  "regimen": false,
+  "route": "ORAL"
+ },
+ {
+  "id": "calcium",
+  "name": "calcium carbonate",
+  "kind": "supplement",
+  "cls": "mineral",
+  "cards": [],
+  "fda": [],
+  "match": [
+   "calcium"
+  ],
+  "regimen": false,
+  "route": "ORAL"
+ },
+ {
+  "id": "vitamin-k2",
+  "name": "vitamin K2 menaquinone-7",
+  "kind": "supplement",
+  "cls": "vitamin",
+  "cards": [],
+  "fda": [],
+  "match": [
+   "vitamin K2",
+   "menaquinone",
+   "MK-7"
+  ],
+  "regimen": false,
+  "route": "ORAL"
+ },
+ {
+  "id": "gaba",
+  "name": "GABA supplement",
+  "kind": "supplement",
+  "cls": "amino acid",
+  "cards": [],
+  "fda": [],
+  "match": [
+   "GABA",
+   "gamma-aminobutyric"
+  ],
+  "regimen": false,
+  "route": "ORAL"
+ },
+ {
+  "id": "butyrate",
+  "name": "sodium butyrate",
+  "kind": "supplement",
+  "cls": "short-chain fatty acid",
+  "cards": [],
+  "fda": [],
+  "match": [
+   "butyrate"
+  ],
+  "regimen": false,
+  "route": "ORAL"
+ },
+ {
+  "id": "glutamine",
+  "name": "L-glutamine",
+  "kind": "supplement",
+  "cls": "amino acid",
+  "cards": [],
+  "fda": [],
+  "match": [
+   "glutamine"
+  ],
+  "regimen": false,
+  "route": "ORAL"
+ },
+ {
+  "id": "inulin",
+  "name": "inulin prebiotic",
+  "kind": "supplement",
+  "cls": "prebiotic",
+  "cards": [],
+  "fda": [],
+  "match": [
+   "inulin",
+   "prebiotic"
+  ],
+  "regimen": false,
+  "route": "ORAL"
+ },
+ {
+  "id": "probiotics",
+  "name": "probiotic Lactobacillus rhamnosus reuteri",
+  "kind": "supplement",
+  "cls": "probiotic",
+  "cards": [],
+  "fda": [],
+  "match": [
+   "probiotic",
+   "Lactobacillus",
+   "rhamnosus",
+   "reuteri"
+  ],
+  "regimen": false,
+  "route": "ORAL"
+ },
+ {
+  "id": "carnosine",
+  "name": "L-carnosine",
+  "kind": "supplement",
+  "cls": "dipeptide",
+  "cards": [],
+  "fda": [],
+  "match": [
+   "carnosine"
+  ],
+  "regimen": false,
+  "route": "ORAL"
+ },
+ {
+  "id": "same",
+  "name": "S-adenosylmethionine",
+  "kind": "supplement",
+  "cls": "methyl donor",
+  "cards": [],
+  "fda": [],
+  "match": [
+   "S-adenosylmethionine",
+   "S-adenosyl-L-methionine",
+   "SAMe",
+   "ademetionine",
+   "adomet"
+  ],
+  "regimen": false,
+  "route": "ORAL"
+ }
+]

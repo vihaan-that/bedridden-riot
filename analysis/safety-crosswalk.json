@@ -1,0 +1,271 @@
+{
+  "_about": "How tools/safety_rate.py turns graph edges into a 1-5 concern score. Backbone: ORCA (Hansten, Horn, Hazlet 2001; class text quoted from PMC9754312, which cites it). concern = 6 - ORCA class. Tiers follow the Liverpool interaction-checker key. Every mapping row names the framework text it follows; rows marked 'crosswalk (ours)' place one published scale onto another and quote both. Edit here, rebuild; never hand-edit outputs.",
+  "version": "2026-11-27.1",
+  "frameworks": {
+    "orca": {
+      "cite": "Hansten PD, Horn JR, Hazlet TK. ORCA: OpeRational ClassificAtion of drug interactions. J Am Pharm Assoc 2001 (PMID 11297327; no abstract in PubMed)",
+      "source": "raw/pharm/pmc/PMC9754312.json",
+      "quote": "Class 1 = Avoid combination; Class 2 = Avoid combination unless benefit outweighs risk; Class 3 = Assess risk and take action if needed; Class 4 = Low risk: no special precautions; Class 5 = No interaction"
+    },
+    "orca_alt_wording": {
+      "source": "raw/pharm/pmc/PMC3758456.json",
+      "quote": "2 (usually avoid combination: use only under special circumstances) and 3 (minimize risk: assess risk and take recommended actions including considering alternatives, circumventing or monitoring)"
+    },
+    "dips": {
+      "cite": "Horn JR, Hansten PD, Chan LN. Proposal for a new tool to evaluate drug interaction cases. Ann Pharmacother 2007 (PMID 17389673)",
+      "source": "raw/pharm/pubmed/17389673.json",
+      "quote": "The Drug Interaction Probability Scale (DIPS) was developed to provide a guide to evaluating drug interaction causation in a specific patient.",
+      "use": "applied in judgements to paper-only (case report) evidence; a case-report pair cannot reach ORCA 1-2 without DIPS 'probable' or better"
+    },
+    "liverpool": {
+      "source": "raw/pharm/frameworks/liverpool-key.json",
+      "red": "These drugs should not be coadministered.",
+      "amber": "Potential clinically significant interaction that is likely to require additional monitoring, alteration of drug dosage or timing of administration.",
+      "yellow": "Potential interaction likely to be of weak intensity.",
+      "green": "No Interaction Expected"
+    },
+    "ddinter": {
+      "source": "raw/pharm/frameworks/ddinter-levels.json",
+      "Major": "Major: The interactions are life-threatening and/or require medical treatment or intervention to minimize or prevent severe adverse effects.",
+      "Moderate": "Moderate: The interactions may result in exacerbation of the disease of the patient and/or change in therapy.",
+      "Minor": "Minor: The interactions would limit the clinical effects."
+    },
+    "fda_cyp": {
+      "source": "raw/pharm/fda-cyp/examples-table-2026-05-29.json",
+      "note": "legend definitions of strong/moderate/weak inhibitors and inducers and of sensitive substrates (AUC fold-change)"
+    }
+  },
+  "tiers": {
+    "_note": "Liverpool key -> our tiers. ORCA 1-2 ~ red, ORCA 3 ~ amber, ORCA 4 ~ yellow, ORCA 5 ~ green.",
+    "unsafe": {
+      "concern": [
+        4,
+        5
+      ],
+      "orca": [
+        1,
+        2
+      ],
+      "liverpool": "red"
+    },
+    "caution": {
+      "concern": [
+        3
+      ],
+      "orca": [
+        3
+      ],
+      "liverpool": "amber"
+    },
+    "safe": {
+      "concern": [
+        1,
+        2
+      ],
+      "orca": [
+        4,
+        5
+      ],
+      "liverpool": "yellow / green"
+    }
+  },
+  "interaction_rules": [
+    {
+      "id": "label-contraindicated",
+      "when": "label sentence names the other agent (or its class with an interaction cue) and says contraindicated",
+      "orca": 1,
+      "framework": "orca class 1 = label contraindication"
+    },
+    {
+      "id": "label-avoid",
+      "when": "label sentence says avoid / do not use / not recommended",
+      "orca": 2,
+      "framework": "orca class 2"
+    },
+    {
+      "id": "label-caution",
+      "when": "label sentence names the other agent with monitoring, dose or risk language",
+      "orca": 3,
+      "framework": "orca class 3 / liverpool amber"
+    },
+    {
+      "id": "label-none",
+      "when": "label says no clinically important interaction / no dosage adjustment",
+      "orca": 5,
+      "framework": "orca class 5 / liverpool green"
+    },
+    {
+      "id": "ddinter-major",
+      "when": "DDInter level Major",
+      "orca": 2,
+      "framework": "crosswalk (ours): DDInter Major text vs ORCA class 2 text"
+    },
+    {
+      "id": "ddinter-moderate",
+      "when": "DDInter level Moderate",
+      "orca": 3,
+      "framework": "crosswalk (ours): DDInter Moderate ('change in therapy') vs ORCA class 3"
+    },
+    {
+      "id": "ddinter-minor",
+      "when": "DDInter level Minor",
+      "orca": 4,
+      "framework": "crosswalk (ours): DDInter Minor ('limit the clinical effects') vs ORCA class 4"
+    },
+    {
+      "id": "supplement-monograph",
+      "when": "ODS or NCCIH sentence says the supplement may/might interact with the agent or its class",
+      "orca": 3,
+      "framework": "liverpool amber ('potential clinically significant interaction')"
+    },
+    {
+      "id": "pk-strong-sensitive",
+      "when": "R1: FDA strong inhibitor/inducer x FDA sensitive substrate",
+      "orca": 2,
+      "framework": "crosswalk (ours): FDA >=5-fold AUC change vs ORCA class 2"
+    },
+    {
+      "id": "pk-strong-or-moderate",
+      "when": "R1: strong x moderately sensitive / moderate x sensitive / strong or moderate x major label pathway",
+      "orca": 3,
+      "framework": "crosswalk (ours): FDA 2- to <5-fold AUC change vs ORCA class 3"
+    },
+    {
+      "id": "pk-weak",
+      "when": "R1: weak inhibitor/inducer, or in-vitro-only label statement",
+      "orca": 4,
+      "framework": "crosswalk (ours): FDA 1.25- to <2-fold AUC change vs ORCA class 4"
+    },
+    {
+      "id": "pk-phenoconversion",
+      "when": "R1 victim has a second clearance pathway the founder lacks (e.g. CYP2C19 poor metabolizer) and the perpetrator acts on the remaining pathway",
+      "orca_shift": -1,
+      "framework": "CPIC/label: poor metabolizers rely on the remaining pathway; shift is a judgement-free one-class step, cited per case"
+    },
+    {
+      "id": "pk-unspecified",
+      "when": "R1 with label-unspecified strength",
+      "orca": null,
+      "framework": "needs judgement (provisional ORCA 3)"
+    },
+    {
+      "id": "class-additive",
+      "when": "R2 additive_risk with no label/DDInter statement for the pair",
+      "orca": null,
+      "framework": "needs judgement (provisional ORCA 3)"
+    },
+    {
+      "id": "same-target",
+      "when": "R3 opposing / R4 duplicate",
+      "orca": null,
+      "framework": "needs judgement (provisional ORCA 3)"
+    }
+  ],
+  "gene_rules": [
+    {
+      "id": "cpic-avoid",
+      "when": "CPIC recommendation for the founder's phenotype says avoid or consider an alternative, classification Strong or Moderate",
+      "concern": 4,
+      "framework": "CPIC recommendation text + classification"
+    },
+    {
+      "id": "cpic-dose",
+      "when": "CPIC recommendation changes dose or titration",
+      "concern": 3,
+      "framework": "CPIC recommendation text"
+    },
+    {
+      "id": "cpic-none",
+      "when": "CPIC: no recommendation / optional",
+      "concern": 2,
+      "framework": "CPIC classification"
+    },
+    {
+      "id": "label-pgx-required",
+      "when": "ClinPGx label annotation 'Testing Required' or 'Testing Recommended'",
+      "concern": 4,
+      "framework": "ClinPGx PGx level"
+    },
+    {
+      "id": "label-pgx-actionable",
+      "when": "ClinPGx label annotation 'Actionable PGx'",
+      "concern": 3,
+      "framework": "ClinPGx PGx level"
+    },
+    {
+      "id": "label-pgx-informative",
+      "when": "ClinPGx label annotation 'Informative PGx'",
+      "concern": 2,
+      "framework": "ClinPGx PGx level"
+    },
+    {
+      "id": "card-boxed",
+      "when": "founder PGx card: relation 'boxed warning'",
+      "concern": 4,
+      "framework": "US label boxed warning"
+    },
+    {
+      "id": "clinpgx-1",
+      "when": "ClinPGx clinical annotation level 1A/1B, star-allele match",
+      "concern": 3,
+      "framework": "ClinPGx level of evidence"
+    },
+    {
+      "id": "clinpgx-2",
+      "when": "ClinPGx level 2A/2B, star-allele match",
+      "concern": 2,
+      "framework": "ClinPGx level of evidence"
+    },
+    {
+      "id": "clinpgx-letters",
+      "when": "SNP annotation matched on genotype letters only (no rsID on the founder's report)",
+      "concern": null,
+      "framework": "unresolved until the lab report gives rsIDs; judgement may state the match probability"
+    }
+  ],
+  "symptom_rules": [
+    {
+      "id": "founder-observed",
+      "when": "founder-observed worsening (symptom card, medication-effect)",
+      "concern": 3,
+      "framework": "founder observation"
+    },
+    {
+      "id": "guide-worsens",
+      "when": "guide sentence says it may trigger/worsen a founder symptom",
+      "concern": 3,
+      "framework": "guide text"
+    },
+    {
+      "id": "warning-priority",
+      "when": "boxed/warnings evidence (label or OnSIDES BW/WP) for a founder priority symptom (sleep, mood, fog)",
+      "concern": 3,
+      "framework": "label warnings section + founder priorities"
+    },
+    {
+      "id": "listed-effect",
+      "when": "any other label/OnSIDES/ODS effect that maps to a founder symptom",
+      "concern": 2,
+      "framework": "label adverse reactions"
+    },
+    {
+      "id": "boxed-relevant",
+      "when": "suicidality boxed warning and the founder has a low-mood symptom card",
+      "concern": 3,
+      "framework": "US label boxed warning"
+    }
+  ],
+  "coverage_rules": [
+    {
+      "id": "no-safety-source",
+      "when": "molecular agent with no US label, ODS or NCCIH text, and fewer than 3 OnSIDES labels",
+      "concern": 3,
+      "framework": "missing data is never rated safe"
+    },
+    {
+      "id": "prodrug-inherits",
+      "when": "agent is the prodrug of another agent (valacyclovir -> acyclovir): the parent's regimen-interaction drivers at concern >= 3 are inherited",
+      "framework": "the prodrug's own US label sentence stating the conversion is quoted"
+    }
+  ]
+}

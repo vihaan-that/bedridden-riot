@@ -1,0 +1,213 @@
+{
+  "_about": "Our analysis layer (not source text). Maps founder symptom cards to side-effect vocabulary, and defines pharmacodynamic risk classes. Patterns are case-insensitive regexes matched against OnSIDES MedDRA preferred terms and against label/ODS/NCCIH sentences. Review and edit freely; graph_build.py reports every pattern that matches nothing.",
+  "version": "2026-11-27.1",
+  "priority_symptoms": {
+    "_note": "founder's three stated priorities (session 2026-11-26: 'I have 3 priorities, sleep, mood and brain fog')",
+    "sleep": [
+      "sym-unrefreshing-sleep",
+      "sym-daytime-sleep-need"
+    ],
+    "mood": [],
+    "fog": [
+      "sym-brain-fog-slow-cognition"
+    ]
+  },
+  "symptom_effects": {
+    "sym-brain-fog-slow-cognition": "cognit|memory (impair|loss)|disturbance in attention|concentrat|confus|thinking abnormal|abnormal thinking|mental (impairment|slowness)|bradyphrenia|sedation",
+    "sym-daytime-energy-deficit": "fatigue|asthenia|letharg|tiredness|(?<!exertional )malaise|energy (decreased|loss)",
+    "sym-daytime-sleep-need": "somnolen|sleepiness|sedation|hypersomnia",
+    "sym-exertional-nausea-tachycardia": "nausea|vomiting|tachycardia|palpitation|heart rate increased",
+    "sym-mecfs-severity": "fatigue|(?<!exertional )malaise|exercise tolerance decreased",
+    "sym-orthostatic-intolerance": "tachycardia|palpitation|heart rate increased|orthostatic hypotension|postural hypotension|blood pressure orthostatic|syncope|presyncope|light-?headed|hypertension|blood pressure increased",
+    "sym-post-exertional-malaise": "malaise|exercise tolerance decreased|post-?exertional",
+    "sym-postural-tremor-weakness": "tremor|asthenia|muscle weakness|muscular weakness|feelings? of weakness|myasthenia",
+    "sym-sensory-sensitivity-in-crash": "photophobia|hyperacusis|sensitivity to (light|noise|sound)",
+    "sym-sleep-onset-jerks": "myoclon|twitch|restless legs|jerk",
+    "sym-tinnitus": "tinnitus",
+    "sym-unrefreshing-sleep": "insomnia|sleeplessness|sleep (disorder|disturbance)|abnormal dreams|nightmare|difficulty sleeping|sleep terror",
+    "sym-vertigo-vestibular-dysfunction": "vertigo|dizziness|balance disorder|ataxia|light-?headed"
+  },
+  "symptom_notes": {
+    "sym-orthostatic-intolerance": "hypertension / blood pressure increased are included because the founder frames their orthostatic intolerance as hyperadrenergic POTS (memory 2026-11-26; not yet tested)"
+  },
+  "risk_classes": {
+    "_note": "An agent joins a class only on (a) its own US label boxed warning / warnings sections, (b) an OnSIDES term from the BW or WP section, (c) a ChEMBL mechanism listed here, or (d) an ODS/NCCIH sentence. Adverse-reaction (AR) frequency lists alone never make an agent a member. OnSIDES membership needs at least one single-ingredient label and >=5% of the agent's labels. 'additive': false keeps the class for warnings but derives no pair edges.",
+    "serotonergic": {
+      "label": "serotonin syndrome",
+      "onsides_bw_wp": "serotonin syndrome",
+      "chembl": [
+        [
+          "SLC6A4",
+          "INHIBITOR"
+        ],
+        [
+          "MAOA",
+          "INHIBITOR"
+        ],
+        [
+          "MAOB",
+          "INHIBITOR"
+        ]
+      ],
+      "label_exclude": "neuroleptic malignant"
+    },
+    "cns_depression": {
+      "label": "CNS depress|central nervous system depress|respiratory depression|somnolence|sedation|impair\\w* (mental|physical|judgment|thinking|motor)",
+      "onsides_bw_wp": "somnolen|sedation|CNS depression|respiratory depression",
+      "chembl": [
+        [
+          "GABRA1",
+          "POSITIVE ALLOSTERIC MODULATOR"
+        ],
+        [
+          "GABRA2",
+          "POSITIVE ALLOSTERIC MODULATOR"
+        ]
+      ],
+      "label_exclude": "serotonin syndrome|neuroleptic malignant|hyponatremia|discontinu|withdraw|abrupt|rebound|overdos|pulmonary aspiration|anesthesia"
+    },
+    "hr_bp_raising": {
+      "label": "increase\\w* (in )?(blood pressure|heart rate|BP|HR)|(blood pressure|heart rate) increase|elevat\\w* (blood pressure|heart rate)|supine hypertension|hypertensive crisis|tachycardia",
+      "onsides_bw_wp": "tachycardia|hypertension|blood pressure increased|heart rate increased|supine hypertension",
+      "chembl": [
+        [
+          "SLC6A2",
+          "INHIBITOR"
+        ],
+        [
+          "SLC6A3",
+          "INHIBITOR"
+        ],
+        [
+          "ADRA1A",
+          "AGONIST"
+        ],
+        [
+          "CHRNA4",
+          "AGONIST"
+        ]
+      ],
+      "label_exclude": "serotonin syndrome|neuroleptic malignant|hyponatremia|discontinu|withdraw|abrupt|rebound|overdos|Wolff|Parkinson-White|pulmonary hypertension|treat\\w* (of )?tachycardia"
+    },
+    "bradycardia": {
+      "label": "bradycardi|heart block|AV block|sinus arrest",
+      "onsides_bw_wp": "bradycardia|heart rate decreased|atrioventricular block",
+      "chembl": [
+        [
+          "HCN4",
+          "INHIBITOR"
+        ],
+        [
+          "HCN4",
+          "BLOCKER"
+        ],
+        [
+          "ADRB1",
+          "ANTAGONIST"
+        ],
+        [
+          "ACHE",
+          "INHIBITOR"
+        ],
+        [
+          "ADRA2A",
+          "AGONIST"
+        ]
+      ],
+      "label_exclude": "serotonin syndrome|neuroleptic malignant|hyponatremia|discontinu|withdraw|abrupt|rebound|overdos"
+    },
+    "hypotension": {
+      "label": "hypotension|syncope",
+      "onsides_bw_wp": "hypotension|syncope",
+      "chembl": [
+        [
+          "ADRA2A",
+          "AGONIST"
+        ]
+      ],
+      "label_exclude": "serotonin syndrome|neuroleptic malignant|hyponatremia|discontinu|withdraw|abrupt|rebound|overdos|indicat\\w*|treatment of symptomatic orthostatic|in the treatment of"
+    },
+    "qt_prolongation": {
+      "label": "QT (interval )?prolong|prolong\\w* (the )?QT|increases the QT",
+      "onsides_bw_wp": "QT",
+      "chembl": [
+        [
+          "KCNH2",
+          "BLOCKER"
+        ]
+      ],
+      "label_exclude": ""
+    },
+    "bleeding": {
+      "label": "risk of (bleeding|hemorrhage|haemorrhage)|bleeding (events|risk)|abnormal bleeding|increase\\w* (the )?risk of bleed\\w*|may (cause|increase) (bleeding|hemorrhage)|antiplatelet effect",
+      "onsides_bw_wp": "bleed|hemorrhag|haemorrhag",
+      "chembl": [
+        [
+          "P2RY12",
+          "ANTAGONIST"
+        ]
+      ],
+      "label_exclude": "pancreatit|in the event of hemorrhage|diminished antiplatelet"
+    },
+    "seizure_threshold": {
+      "label": "(may|can|increase\\w*|lower\\w*|cause\\w*) (the )?(risk of )?(seizures?|convulsions?)|seizure threshold|seizures? (have|has) (been reported|occurred)",
+      "onsides_bw_wp": "seizure|convulsion",
+      "chembl": [],
+      "label_exclude": "serotonin syndrome|neuroleptic malignant|hyponatremia|discontinu|withdraw|abrupt|rebound|overdos|seizure control|epilep\\w* patients|anticonvulsant therapy"
+    },
+    "suicidality": {
+      "label": "suicid",
+      "onsides_bw_wp": "suicid",
+      "chembl": [],
+      "label_exclude": "",
+      "additive": false
+    }
+  },
+  "sentence_extra": {
+    "_note": "extra patterns used only on prose sentences (guide, ODS, NCCIH), where symptoms are named in plain words",
+    "sym-orthostatic-intolerance": "\\bPOTS\\b|orthostatic|hyperadrenergic",
+    "sym-unrefreshing-sleep": "interfer\\w* with sleep|disrupt\\w* sleep|sleep\\b",
+    "sym-post-exertional-malaise": "\\bPEM\\b|post-exertional",
+    "sym-brain-fog-slow-cognition": "brain fog|cognitive",
+    "sym-daytime-energy-deficit": "fatigue"
+  },
+  "worsen_verbs": "(may|can|could) (trigger|worsen|exacerbate|cause|increase|disrupt|interfere)|exacerbation|watch out for|interfer\\w* with|side effects? (such as|like|include|including)|adverse (effects?|events?) (such as|like|include|including)",
+  "class_aliases": {
+    "_note": "class phrases in labels / ODS / NCCIH / guide text -> our agents. A match is always marked by_class_term and shown with its quote.",
+    "histamine[ -]?2[- ]receptor antagonists?|H2[- ](receptor )?(blockers?|antagonists?|antihistamines?|blocking antihistamines?)": [
+      "famotidine"
+    ],
+    "H1[- ](receptor )?(blockers?|antagonists?|antihistamines?|blocking antihistamines?)|non-sedating antihistamines": [
+      "h1-antihistamines"
+    ],
+    "antidepressants?": [
+      "trazodone"
+    ],
+    "beta[- ](adrenergic )?blockers?|beta-blocking agents|β-blockers?": [
+      "propranolol",
+      "beta-blockers"
+    ],
+    "antipsychotics?": [
+      "aripiprazole-low-dose"
+    ],
+    "opioid antagonists?": [
+      "naltrexone-low-dose"
+    ],
+    "immunosuppress\\w+": [
+      "sirolimus"
+    ],
+    "GLP-1 receptor agonists?": [
+      "glp1-agonists"
+    ],
+    "protease inhibitors?|ritonavir-boosted": [
+      "nirmatrelvir-ritonavir"
+    ],
+    "antiplatelets?|antiplatelet (agents?|drugs?)|platelet aggregation inhibitors?|P2Y12 inhibitors?": [
+      "clopidogrel"
+    ],
+    "(CNS |central nervous system )?stimulants?": [
+      "modafinil"
+    ]
+  },
+  "worsen_exclude": "no (significant |serious )?(side effects|adverse)|improv\\w+ in symptoms|worsened after discontinuation"
+}

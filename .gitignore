@@ -1,0 +1,33 @@
+# third-party PDFs (guide is re-downloadable from its URL in sources/catalog.tsv)
+inbox/
+# Semantic Scholar raw API cache (re-creatable; large)
+survey/s2cache/
+survey/pull-log.txt
+# secrets
+.env
+*.key
+__pycache__/
+.DS_Store
+data/
+
+# project venv (tools/requirements.txt) and kb_export default output
+tools/.venv/
+kb-export/
+*.bak*
+
+# PUBLIC COPY: personal data and third-party texts never go in this repo.
+# They are generated locally (or kept in the private working copy).
+raw/
+cards/
+graph/
+records/
+survey/
+plan/
+research/
+protocols/
+analysis/safety-judgements.jsonl
+analysis/safety-queue.json
+viewer/*.json
+viewer/about-my-mecfs.html
+viewer/for-friends.html
+HANDOFF.md

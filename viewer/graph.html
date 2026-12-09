@@ -1,0 +1,630 @@
+<meta charset="utf-8">
+<title>ME/CFS Treatment Network</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: a node-graph editor. Blackboard (what-if stack) on the left, the graph board in the middle where every node is
+   a card of fields with ports and wires, the inspector on the right. Deliberately single dark theme, every colour explicit. */
+:root {
+  --bg: #17181a; --panel: #222326; --panel-2: #2a2b2f; --node: #2b2c30; --node-body: #232427; --ink: #dcdfe4; --muted: #8e949d;
+  --line: #3a3d43; --sel: #4d9fff; --unsafe: #e5484d; --caution: #e3a03b; --safe: #3fb37f; --sym: #2fb6d0; --gene: #9b7bf0;
+  --steel: #6f7d8c; --token: #555a62; --gold: #e9c46a; --gold-ink: #1d1606;
+  --f-body: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  color-scheme: dark;
+}
+html, body { height: 100%; }
+body { background: var(--bg); color: var(--ink); font: 13px/1.4 var(--f-body); }
+button, input { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--sel); outline-offset: 1px; }
+.app { height: 100%; display: grid; grid-template-rows: auto 1fr auto; box-sizing: border-box; gap: 8px; padding-block: 10px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+header { display: flex; align-items: center; gap: 8px 18px; flex-wrap: wrap; }
+h1 { margin: 0; font: 700 15px var(--f-body); letter-spacing: .02em; }
+h1 em { font-style: normal; color: var(--muted); font-weight: 500; }
+.tabs { display: flex; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.tabs a { padding: 6px 13px; color: var(--muted); text-decoration: none; border-right: 1px solid var(--line); font-weight: 500; }
+.tabs a:last-child { border-right: 0; }
+.tabs a:hover { color: var(--ink); background: var(--panel-2); }
+.tabs a[aria-current="page"] { color: var(--ink); background: var(--panel-2); box-shadow: inset 0 -2px 0 var(--sel); }
+.crumb { font: 500 12px var(--f-mono); color: var(--muted); }
+.crumb b { color: var(--ink); }
+.tools { margin-left: auto; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.search { position: relative; }
+.search input { background: var(--panel); border: 1px solid var(--line); border-radius: 5px; padding: 6px 10px; width: 210px; max-width: 60vw; }
+.search ul { position: absolute; z-index: 30; top: 100%; left: 0; right: 0; margin: 4px 0 0; padding: 4px; list-style: none; background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; max-height: 300px; overflow: auto; box-shadow: 0 10px 30px #000a; }
+.search li button { all: unset; box-sizing: border-box; width: 100%; display: flex; justify-content: space-between; gap: 8px; padding: 5px 8px; border-radius: 4px; cursor: pointer; }
+.search li button:hover, .search li button:focus-visible { background: var(--node); }
+.search small { color: var(--muted); font: 11px var(--f-mono); }
+a.ext { color: var(--sym); }
+
+main { display: grid; grid-template-columns: 270px minmax(0, 1fr) 380px; gap: 8px; min-height: 0; }
+.pane { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.pane > h2 { margin: 0; padding: 7px 12px; font: 600 11px var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); background: var(--panel-2); border-bottom: 1px solid var(--line); }
+.pane .scroll { overflow: auto; padding: 10px 12px; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+
+/* blackboard */
+.status { padding: 8px 10px; border-radius: 5px; background: var(--node-body); border: 1px solid var(--line); font-size: 12px; }
+.status.dirty { border-color: var(--gold); }
+.status b { color: var(--gold); }
+.diff { font: 12px var(--f-mono); margin-top: 4px; }
+.diff .add { color: var(--safe); } .diff .rem { color: var(--unsafe); }
+.btns { display: flex; gap: 6px; flex-wrap: wrap; }
+.btn { padding: 5px 10px; border-radius: 5px; border: 1px solid var(--line); background: var(--panel-2); cursor: pointer; font-weight: 500; }
+.btn:hover:not(:disabled) { border-color: var(--muted); }
+.btn.primary { background: var(--sel); border-color: var(--sel); color: #06121f; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.bb-note { font-size: 11.5px; color: var(--muted); margin: 0; }
+.bb-note code { font: 11px var(--f-mono); color: var(--ink); }
+#bbfilter, #savenote { background: var(--node-body); border: 1px solid var(--line); border-radius: 5px; padding: 5px 8px; width: 100%; box-sizing: border-box; }
+.bb-group { font: 600 10.5px var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 4px 0 -4px; }
+.bb-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1px; }
+.bb-list li { display: grid; grid-template-columns: auto auto 1fr auto; gap: 7px; align-items: center; padding: 3px 4px; border-radius: 4px; }
+.bb-list li:hover { background: var(--panel-2); }
+.bb-list li.changed { background: color-mix(in srgb, var(--gold) 12%, transparent); }
+.bb-list button.nm { all: unset; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bb-list button.nm:hover { color: var(--sel); }
+.dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; background: var(--c, var(--steel)); }
+.sc { font: 600 11px var(--f-mono); color: var(--c, var(--muted)); }
+
+/* switch */
+.sw { position: relative; width: 28px; height: 16px; flex: none; }
+.sw input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.sw span { position: absolute; inset: 0; border-radius: 99px; background: #45484f; transition: background .15s; pointer-events: none; }
+.sw span::after { content: ""; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: #c9cdd3; transition: transform .15s; }
+.sw input:checked + span { background: var(--sel); }
+.sw input:checked + span::after { transform: translateX(12px); background: #fff; }
+.sw input:focus-visible + span { outline: 2px solid var(--sel); outline-offset: 2px; }
+
+/* board */
+.board { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 6px; cursor: grab; touch-action: none;
+  background-color: #1c1d20;
+  background-image: linear-gradient(#ffffff0d 1px, transparent 1px), linear-gradient(90deg, #ffffff0d 1px, transparent 1px),
+                    linear-gradient(#ffffff06 1px, transparent 1px), linear-gradient(90deg, #ffffff06 1px, transparent 1px); }
+.board.panning { cursor: grabbing; }
+#world { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+#nodes { position: absolute; left: 0; top: 0; }
+#wires { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+#wires path { fill: none; stroke-width: 2.2; opacity: .8; }
+#wires path.hot { stroke-width: 3.2; opacity: 1; stroke-dasharray: 10 8; animation: flow .8s linear infinite; }
+#wires path.dim { opacity: .12; }
+@keyframes flow { to { stroke-dashoffset: -18; } }
+@media (prefers-reduced-motion: reduce) { #wires path.hot { animation: none; stroke-dasharray: none; } }
+.zoombar { position: absolute; right: 10px; top: 10px; display: flex; gap: 4px; z-index: 5; }
+.zoombar button { width: 30px; height: 28px; border-radius: 5px; border: 1px solid var(--line); background: var(--panel); cursor: pointer; font: 600 13px var(--f-mono); }
+.board-hint { position: absolute; left: 10px; top: 10px; z-index: 5; font: 11px var(--f-mono); color: var(--muted); pointer-events: none; }
+.legend { position: absolute; left: 10px; bottom: 10px; z-index: 5; display: flex; gap: 10px; flex-wrap: wrap; font-size: 11px; color: var(--muted); background: #1c1d20e6; padding: 5px 9px; border-radius: 5px; border: 1px solid var(--line); pointer-events: none; }
+.legend i { display: inline-block; width: 16px; border-top: 2.5px solid var(--c); vertical-align: middle; margin-right: 5px; }
+
+.glabel { position: absolute; font: 600 11px var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.glabel b { color: var(--ink); }
+
+/* node cards */
+.node { --hc: var(--steel); position: absolute; width: 300px; background: var(--node-body); border: 1px solid #00000080; border-radius: 7px;
+  box-shadow: 0 6px 18px #0009; cursor: pointer; user-select: none; }
+.node.compact { width: 260px; }
+.node.tiny { width: 200px; }
+.node:hover { border-color: #ffffff40; }
+.node.sel { outline: 2px solid var(--sel); outline-offset: 1px; }
+.node.instack::before { content: "IN USE"; position: absolute; right: 10px; top: -9px; background: var(--gold); color: var(--gold-ink); font: 700 9px var(--f-mono); letter-spacing: .08em; padding: 1px 6px; border-radius: 3px; }
+.node.whatif::before { content: "WHAT-IF"; background: var(--sel); color: #06121f; }
+.node.whatif-off { opacity: .75; }
+.node.whatif-off::before { content: "WHAT-IF: STOPPED"; position: absolute; right: 10px; top: -9px; background: var(--unsafe); color: #1d0505; font: 700 9px var(--f-mono); letter-spacing: .08em; padding: 1px 6px; border-radius: 3px; }
+.nh { display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 9px; border-radius: 6px 6px 0 0;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--hc) 85%, #000) 0%, color-mix(in srgb, var(--hc) 45%, #222) 100%); position: relative; }
+.nh .ttl { font-weight: 700; font-size: 13.5px; color: #fff; flex: 1; min-width: 0; text-shadow: 0 1px 1px #0008; overflow-wrap: anywhere; }
+.nh .ttl small { display: block; font-weight: 500; font-size: 10.5px; color: #ffffffb0; text-transform: uppercase; letter-spacing: .06em; }
+.gem { width: 24px; height: 26px; flex: none; display: grid; place-content: center; background: #00000066; color: #fff; font: 700 12px var(--f-mono);
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+.nb { padding: 4px 0 6px; }
+.row { position: relative; display: grid; grid-template-columns: 74px 1fr; gap: 8px; padding: 3px 12px; align-items: baseline; }
+.row > .k { font: 500 10.5px var(--f-mono); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.row > .v { min-width: 0; font-size: 12px; }
+.row + .row { border-top: 1px solid #ffffff08; }
+.chip { display: inline-block; font-size: 11px; padding: 0 6px; border-radius: 3px; margin: 1px 3px 1px 0; background: #ffffff0f; border: 1px solid #ffffff12; }
+.chip.c-riskhi { color: var(--unsafe); border-color: color-mix(in srgb, var(--unsafe) 50%, transparent); }
+.chip.c-riskmid { color: var(--caution); border-color: color-mix(in srgb, var(--caution) 50%, transparent); }
+.chip.c-risklo { color: var(--muted); }
+.chip.c-none { color: var(--safe); border-color: color-mix(in srgb, var(--safe) 40%, transparent); }
+.chip.sym { color: var(--sym); } .chip.wor { color: var(--caution); } .chip.gen { color: var(--gene); }
+.tier { font: 700 10.5px var(--f-mono); letter-spacing: .06em; color: var(--c); }
+.muted { color: var(--muted); }
+.port { position: absolute; top: 50%; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%; background: var(--node-body); border: 2px solid var(--pc, var(--steel)); box-sizing: border-box; }
+.port.r { right: -6px; } .port.l { left: -6px; }
+.port.on { background: var(--pc, var(--steel)); }
+.nh .port { top: 50%; }
+.nh .sw { margin-left: 2px; }
+
+/* inspector */
+.ins-h { display: flex; gap: 10px; align-items: center; }
+.ins-h h3 { margin: 0; font-size: 17px; line-height: 1.2; }
+.ins-h .gem { background: var(--c); color: #111; width: 30px; height: 33px; font-size: 14px; }
+.sec h4 { margin: 0 0 5px; font: 600 10.5px var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.sec p { margin: 0 0 6px; }
+.sec ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 5px; }
+.li { background: var(--node-body); border: 1px solid var(--line); border-left: 3px solid var(--c, var(--line)); border-radius: 4px; padding: 5px 8px; }
+.li .t { display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; }
+.li button.go { all: unset; cursor: pointer; font-weight: 600; }
+.li button.go:hover { color: var(--sel); text-decoration: underline; }
+.li .m { font: 10.5px var(--f-mono); color: var(--muted); }
+.li details summary { font-size: 11px; color: var(--muted); cursor: pointer; }
+.li blockquote { margin: 4px 0 0; padding: 5px 7px; background: #0000004d; border-radius: 3px; font-size: 12px; }
+.li .src { font: 10px var(--f-mono); color: var(--muted); word-break: break-all; }
+footer { font-size: 11.5px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--panel-2); border: 1px solid var(--line); padding: 8px 14px; border-radius: 6px; box-shadow: 0 10px 30px #000a; z-index: 50; max-width: 80vw; }
+.err { color: var(--unsafe); padding: 20px; }
+
+@media (max-width: 1150px) {
+  main { grid-template-columns: 240px minmax(0, 1fr); }
+  #insp { grid-column: 1 / -1; max-height: 60vh; }
+}
+@media (max-width: 760px) {
+  html, body { height: auto; } .app { height: auto; }
+  main { grid-template-columns: 1fr; }
+  .board { height: 70vh; }
+  #bb { max-height: 46vh; }
+  .tools { margin-left: 0; }
+}
+</style>
+
+<div class="app">
+  <header>
+    <h1>Treatment Network <em>· node graph</em></h1>
+    <nav class="tabs" aria-label="Graph views">
+      <a href="#stack" data-v="stack">My stack</a>
+      <a href="#symptoms" data-v="symptoms">Symptoms</a>
+      <a href="#interventions" data-v="interventions">Interventions</a>
+      <a href="#genes" data-v="genes">Genes</a>
+    </nav>
+    <span class="crumb" id="crumb"></span>
+    <div class="tools">
+      <div class="search"><input id="q" type="search" placeholder="Find a node…" autocomplete="off" aria-label="Find a node by name"><ul id="qres" hidden></ul></div>
+      <a class="ext" href="https://claude.ai/artifact/Ew7e7rFi1MKfH2m2DsVhhV" target="_blank" rel="noopener">Profile viewer ↗</a>
+    </div>
+  </header>
+  <main>
+    <section class="pane" id="bb" aria-label="Blackboard"><h2>Blackboard · what-if stack</h2><div class="scroll" id="bbs"></div></section>
+    <section class="board" id="board" aria-label="Graph board">
+      <div id="world"><svg id="wires"></svg><div id="nodes"></div></div>
+      <div class="board-hint" id="hint">scroll or drag to move · pinch or ⌘/Ctrl-scroll to zoom · click a card to open its flowchart</div>
+      <div class="zoombar"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">−</button><button type="button" id="zfit" aria-label="Fit to view">⤢</button></div>
+      <div class="legend"><span><i style="--c:var(--sym)"></i>helps</span><span><i style="--c:var(--caution)"></i>may worsen / caution clash</span><span><i style="--c:var(--unsafe)"></i>major clash</span><span><i style="--c:var(--gene)"></i>gene</span><span><i style="--c:var(--steel)"></i>enzyme</span></div>
+    </section>
+    <section class="pane" id="insp" aria-label="Inspector"><h2>Inspector</h2><div class="scroll" id="ins"></div></section>
+  </main>
+  <footer><span id="built"></span><span>Clash previews come from the graph's sourced and rule-derived edges; full safety scores are recomputed when you save.</span><span>Personal research tool, not a substitute for a clinician.</span></footer>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(async function () {
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let D, LOCAL = false, record = null;
+
+  async function loadAll() {
+    D = await fetch('graph-data.json', { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('graph-data.json ' + r.status); return r.json(); });
+    try { const r = await fetch('/api/regimen', { cache: 'no-store' }); if (r.ok && (r.headers.get('content-type') || '').includes('json')) { record = await r.json(); LOCAL = true; } } catch (e) { LOCAL = false; }
+  }
+  try { await loadAll(); } catch (e) { $('#board').innerHTML = '<p class="err">Could not load ' + esc(e.message) + '. Re-run tools/graph_viz_export.py.</p>'; return; }
+
+  // ---------- model ----------
+  let NODES, EDGES, CARDS, idx, AG, SY, GE, adj, pairRisk, saved, inUse;
+  const RISK = new Set(['interacts', 'pk_raises', 'pk_lowers', 'additive_risk', 'opposing', 'duplicate']);
+  const RANK = { riskhi: 0, riskmid: 1, risklo: 2, none: 3 };
+  const SEVL = { riskhi: 'Major', riskmid: 'Caution', risklo: 'Minor', none: 'No clash' };
+  const SEVC = { riskhi: 'var(--unsafe)', riskmid: 'var(--caution)', risklo: 'var(--token)', none: 'var(--safe)' };
+  function cat(e) {
+    const t = e.t, l = e.l || '';
+    if (RISK.has(t)) {
+      if (l === 'none') return 'none';
+      if (/^(Major|avoid)$/.test(l)) return 'riskhi';
+      if (/^(Moderate|caution)$/.test(l) || /^strong/.test(l) || ['additive_risk', 'opposing', 'duplicate'].includes(t)) return 'riskmid';
+      return 'risklo';
+    }
+    if (t === 'addresses') return 'addr';
+    if (t === 'worsens' || t === 'founder_suspects' || (t === 'may_worsen' && e.wl === 'warning')) return 'worse';
+    if (t === 'may_worsen') return 'listed';
+    if (t === 'synergy') return 'synergy';
+    if (t.startsWith('pgx')) return 'pgx';
+    if (['substrate_of', 'inhibits', 'induces', 'alters'].includes(t)) return 'metab';
+    return 'other';
+  }
+  function model() {
+    NODES = D.nodes; CARDS = D.cards || {};
+    EDGES = D.edges.map((e, i) => ({ i, s: e[0], d: e[1], t: e[2], b: e[3], l: e[4], r: e[5], q: e[6], src: e[7], n: e[8], wl: e[9] }));
+    EDGES.forEach(e => e.c = cat(e));
+    idx = new Map(NODES.map((n, i) => [n.id, i]));
+    AG = NODES.map((n, i) => i).filter(i => NODES[i].t === 'agent');
+    SY = NODES.map((n, i) => i).filter(i => NODES[i].t === 'symptom');
+    GE = NODES.map((n, i) => i).filter(i => NODES[i].t === 'genotype');
+    adj = NODES.map(() => []);
+    pairRisk = new Map();
+    for (const e of EDGES) {
+      adj[e.s].push(e); adj[e.d].push(e);
+      if (['riskhi', 'riskmid', 'risklo', 'none'].includes(e.c) && NODES[e.s].t === 'agent' && NODES[e.d].t === 'agent') {
+        for (const [a, b] of [[e.s, e.d], [e.d, e.s]]) {
+          const k = a + '-' + b, p = pairRisk.get(k) || { c: 'none', es: [] };
+          if (RANK[e.c] < RANK[p.c]) p.c = e.c; p.es.push(e); pairRisk.set(k, p);
+        }
+      }
+    }
+    const key = i => NODES[i].id.slice(6);
+    const ids = record ? new Set(record.current.in_use) : null;
+    saved = new Set(AG.filter(i => ids ? ids.has(key(i)) : NODES[i].reg));
+    inUse = new Set(saved);
+    $('#built').textContent = 'Graph built ' + D.built + ' · ' + NODES.length + ' nodes · ' + EDGES.length + ' links' + (LOCAL ? ' · local server: saving on' : ' · read-only copy');
+  }
+  model();
+  const akey = i => NODES[i].id.slice(6);
+  const nm = i => NODES[i].t === 'genotype' ? (NODES[i].g || NODES[i].n) : NODES[i].n;
+  const short = (s, n = 34) => s.length > n ? s.slice(0, n - 1) + '…' : s;
+  const tierC = n => n.tier ? `var(--${n.tier})` : 'var(--steel)';
+  const hcol = n => n.t === 'agent' ? tierC(n) : n.t === 'symptom' ? 'var(--sym)' : n.t === 'genotype' ? 'var(--gene)' : 'var(--steel)';
+  const others = (i, c) => adj[i].filter(e => (Array.isArray(c) ? c.includes(e.c) : e.c === c)).map(e => e.s === i ? e.d : e.s);
+  const uniq = a => [...new Set(a)];
+  const helps = i => uniq(adj[i].filter(e => e.c === 'addr' && e.s === i).map(e => e.d));
+  const worsens = i => uniq(adj[i].filter(e => e.c === 'worse' && e.s === i).map(e => e.d));
+  const helpers = s => uniq(adj[s].filter(e => e.c === 'addr' && e.d === s).map(e => e.s));
+  const worseners = s => uniq(adj[s].filter(e => e.c === 'worse' && e.d === s).map(e => e.s));
+  function clashes(a) {
+    const out = [];
+    for (const b of inUse) if (b !== a) { const p = pairRisk.get(a + '-' + b); if (p && p.c !== 'none') out.push({ b, c: p.c, es: p.es }); }
+    return out.sort((x, y) => RANK[x.c] - RANK[y.c] || nm(x.b).localeCompare(nm(y.b)));
+  }
+  const worstClash = a => { const c = clashes(a); return c.length ? c[0].c : 'none'; };
+  const geneFlags = a => (CARDS[akey(a)]?.pgx || []);
+
+  // ---------- state ----------
+  const state = { view: 'stack', focus: null, sel: null, hover: null, bbf: '' };
+  const T = { x: 0, y: 0, k: 1 };
+  const world = $('#world'), board = $('#board'), nodesEl = $('#nodes'), wiresEl = $('#wires');
+  let WIRES = [];
+
+  // ---------- card renderers ----------
+  function sw(i) { return `<label class="sw" title="Toggle in my what-if stack" onclick="event.stopPropagation()"><input type="checkbox" data-tog="${i}" ${inUse.has(i) ? 'checked' : ''} aria-label="In use: ${esc(nm(i))}"><span></span></label>`; }
+  function stackClass(i) {
+    const now = inUse.has(i), was = saved.has(i);
+    return now && was ? 'instack' : now ? 'instack whatif' : was ? 'whatif-off' : '';
+  }
+  function agentCard(i, size) {
+    const n = NODES[i], c = CARDS[akey(i)] || {}, full = size === 'full', tiny = size === 'tiny';
+    const head = `<div class="nh" style="--hc:${hcol(n)}"><span class="port l" data-a="in" style="--pc:${hcol(n)}"></span><span class="gem">${n.sc ?? '?'}</span><span class="ttl">${esc(n.n)}<small>${esc([n.k === 'nonpharm' ? 'procedure' : n.k, n.c].filter(Boolean).join(' · '))}</small></span>${sw(i)}</div>`;
+    const rows = [];
+    const hl = (n.h || '').replace(/^\w+ \(\d\/5\): /, '');
+    rows.push(`<div class="row"><span class="k">Safety</span><span class="v"><span class="tier" style="--c:${tierC(n)}">${esc((n.tier || 'unrated').toUpperCase())} ${n.sc ?? ''}/5</span>${tiny ? '' : ' · ' + esc(short(hl, full ? 200 : 90))}</span></div>`);
+    if (!tiny) {
+      const h = helps(i);
+      rows.push(`<div class="row" data-a="helps"><span class="k">Helps</span><span class="v">${h.length ? h.slice(0, full ? 20 : 4).map(s => `<span class="chip sym">${esc(short(nm(s), 26))}</span>`).join('') + (!full && h.length > 4 ? `<span class="muted">+${h.length - 4}</span>` : '') : '<span class="muted">no guide link to my symptoms</span>'}</span><span class="port r" style="--pc:var(--sym)"></span></div>`);
+    }
+    const cl = clashes(i);
+    rows.push(`<div class="row" data-a="clash"><span class="k">Clashes</span><span class="v">${cl.length ? cl.slice(0, full ? 12 : 3).map(x => `<span class="chip c-${x.c}">${SEVL[x.c]} · ${esc(short(nm(x.b), 22))}</span>`).join('') + (!full && cl.length > 3 ? `<span class="muted">+${cl.length - 3}</span>` : '') : '<span class="chip c-none">none with my stack</span>'}</span><span class="port r" style="--pc:${SEVC[cl.length ? cl[0].c : 'none']}"></span></div>`);
+    if (!tiny) {
+      const w = worsens(i);
+      if (w.length) rows.push(`<div class="row" data-a="worse"><span class="k">Watch</span><span class="v">${w.slice(0, full ? 20 : 3).map(s => `<span class="chip wor">${esc(short(nm(s), 26))}</span>`).join('')}${!full && w.length > 3 ? `<span class="muted">+${w.length - 3}</span>` : ''}</span><span class="port r" style="--pc:var(--caution)"></span></div>`);
+    }
+    if (full || size === 'medium') {
+      const mech = (c.mech || []).map(m => `${m.g?.[0] || m.t} ${String(m.a || '').toLowerCase()}`).join(', ');
+      const enz = (c.enz || []).filter(x => x.r === 'substrate_of').map(x => x.e).join(', ');
+      const mod = (c.enz || []).filter(x => x.r !== 'substrate_of').map(x => `${x.r === 'inhibits' ? 'inhibits' : 'induces'} ${x.e}${x.s ? ' (' + x.s + ')' : ''}`).join(', ');
+      rows.push(`<div class="row" data-a="act"><span class="port l" style="--pc:var(--steel)"></span><span class="k">Works by</span><span class="v">${esc(mech || 'no ChEMBL target')}${enz ? `<br><span class="muted">cleared by ${esc(enz)}</span>` : ''}${mod ? `<br><span class="muted">${esc(mod)}</span>` : ''}</span></div>`);
+      const g = c.guide?.[0];
+      if (g) rows.push(`<div class="row"><span class="k">Guide</span><span class="v">${esc(short(g.nt || g.sm || '', full ? 260 : 120))}</span></div>`);
+      const gf = geneFlags(i);
+      if (gf.length) rows.push(`<div class="row" data-a="genes"><span class="port l" style="--pc:var(--gene)"></span><span class="k">Genes</span><span class="v">${gf.slice(0, full ? 6 : 2).map(p => `<span class="chip gen">${esc(p.g)}${p.l ? ' · ' + esc(short(String(p.l), 24)) : ''}</span>`).join('')}</span></div>`);
+      const tr = g?.tr?.[0];
+      if (tr) rows.push(`<div class="row"><span class="k">TreatMe</span><span class="v">${tr.p}% of ${tr.n}${tr.pop ? ' (' + esc(tr.pop) + ')' : ''} <span class="muted">self-reported, uncontrolled</span></span></div>`);
+      if (full && c.prod?.length) rows.push(`<div class="row"><span class="k">I own</span><span class="v">${c.prod.map(p => `<span class="chip">${esc(p)}</span>`).join('')}</span></div>`);
+    }
+    return `<div class="node ${size === 'full' ? '' : size === 'tiny' ? 'tiny' : 'compact'} ${stackClass(i)}" data-i="${i}" role="button" tabindex="0" aria-label="${esc(n.n)}">${head}<div class="nb">${rows.join('')}</div></div>`;
+  }
+  function symptomCard(i, size) {
+    const n = NODES[i], hs = helpers(i), using = hs.filter(a => inUse.has(a)), ws = worseners(i).filter(a => inUse.has(a));
+    const head = `<div class="nh" style="--hc:var(--sym)"><span class="port l" data-a="in" style="--pc:var(--sym)"></span><span class="gem" style="clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)">◆</span><span class="ttl">${esc(n.n)}<small>my symptom${n.pr ? ' · priority: ' + esc(n.pr) : ''}</small></span><span class="port r" data-a="out" style="--pc:var(--sym)"></span></div>`;
+    const rows = [];
+    if (size !== 'tiny') rows.push(`<div class="row"><span class="k">Status</span><span class="v">${esc(n.st || '—')}${n.dm ? ` <span class="muted">· ${esc(n.dm)}</span>` : ''}</span></div>`);
+    rows.push(`<div class="row" data-a="using"><span class="k">Using now</span><span class="v">${using.length ? using.map(a => `<span class="chip">${esc(short(nm(a), 24))}</span>`).join('') : '<span class="muted">nothing in my stack</span>'}</span><span class="port r" style="--pc:var(--gold)"></span></div>`);
+    rows.push(`<div class="row" data-a="opts"><span class="k">Options</span><span class="v">${hs.length - using.length} linked by the guide</span><span class="port r" style="--pc:var(--sym)"></span></div>`);
+    if (ws.length) rows.push(`<div class="row" data-a="worse"><span class="k">Made worse</span><span class="v">${ws.map(a => `<span class="chip wor">${esc(short(nm(a), 24))}</span>`).join('')}</span><span class="port r" style="--pc:var(--caution)"></span></div>`);
+    return `<div class="node ${size === 'full' ? '' : size === 'tiny' ? 'tiny' : 'compact'}" data-i="${i}" role="button" tabindex="0" aria-label="${esc(n.n)}">${head}<div class="nb">${rows.join('')}</div></div>`;
+  }
+  function smallCard(i) {
+    const n = NODES[i], lbl = n.t === 'genotype' ? 'my gene' : n.t === 'enzyme' ? 'enzyme / transporter' : n.t === 'protein' ? 'drug target' : n.t;
+    const rows = n.t === 'genotype' ? `<div class="row"><span class="k">Result</span><span class="v">${esc((n.res || []).join(' · '))}${n.ph ? ' · ' + esc(n.ph) : ''}</span></div>` : '';
+    return `<div class="node tiny" data-i="${i}" role="button" tabindex="0" aria-label="${esc(nm(i))}"><div class="nh" style="--hc:${hcol(n)}"><span class="port l" data-a="in" style="--pc:${hcol(n)}"></span><span class="ttl">${esc(nm(i))}<small>${esc(lbl)}</small></span><span class="port r" data-a="out" style="--pc:${hcol(n)}"></span></div>${rows ? `<div class="nb">${rows}</div>` : ''}</div>`;
+  }
+  function card(i, size) { const t = NODES[i].t; return t === 'agent' ? agentCard(i, size) : t === 'symptom' ? symptomCard(i, size) : smallCard(i); }
+
+  // ---------- layouts ----------
+  // a layout is { cols: [[item...]...], wires: [[from, fromAnchor, to, toAnchor, colour]] }; item = {i, size} or {label}
+  const COLW = { full: 300, medium: 260, compact: 260, tiny: 200 };
+  function layoutSymptom(s) {
+    const hs = helpers(s), using = hs.filter(a => inUse.has(a)), opts = hs.filter(a => !inUse.has(a));
+    opts.sort((a, b) => RANK[worstClash(a)] - RANK[worstClash(b)] || (NODES[b].sc ?? 0) - (NODES[a].sc ?? 0) || nm(a).localeCompare(nm(b)));
+    const wor = worseners(s).filter(a => inUse.has(a) && !using.includes(a));
+    const col1 = [], wires = [], col2set = new Set();
+    if (using.length) col1.push({ label: `Using now · <b>${using.length}</b>` }, ...using.map(i => ({ i, size: 'medium' })));
+    if (opts.length) col1.push({ label: `Options · <b>${opts.length}</b> · worst clash first` }, ...opts.map(i => ({ i, size: 'medium' })));
+    if (wor.length) col1.push({ label: `In my stack, may make it worse · <b>${wor.length}</b>` }, ...wor.map(i => ({ i, size: 'compact' })));
+    using.forEach(a => wires.push([s, 'using', a, 'in', 'var(--gold)']));
+    opts.forEach(a => wires.push([s, 'opts', a, 'in', 'var(--sym)']));
+    wor.forEach(a => wires.push([s, 'worse', a, 'in', 'var(--caution)']));
+    for (const a of opts) for (const x of clashes(a)) if (x.c !== 'risklo') { col2set.add(x.b); wires.push([a, 'clash', x.b, 'in', SEVC[x.c]]); }
+    const col2 = [...col2set].sort((a, b) => nm(a).localeCompare(nm(b))).map(i => ({ i, size: 'tiny' }));
+    return { cols: [[{ i: s, size: 'full' }], col1, col2.length ? [{ label: 'My stack it clashes with' }, ...col2] : []], wires, title: nm(s) };
+  }
+  function layoutAgent(a) {
+    const g = uniq(adj[a].filter(e => e.c === 'pgx').map(e => e.s === a ? e.d : e.s)).filter(i => NODES[i].t === 'genotype');
+    const enz = uniq(adj[a].filter(e => e.c === 'metab').map(e => e.s === a ? e.d : e.s)).filter(i => NODES[i].t === 'enzyme');
+    const h = helps(a), w = worsens(a), cl = clashes(a).filter(x => x.c !== 'risklo');
+    const wires = [];
+    g.forEach(x => wires.push([x, 'out', a, 'genes', 'var(--gene)']));
+    enz.forEach(x => wires.push([x, 'out', a, 'act', 'var(--steel)']));
+    h.forEach(x => wires.push([a, 'helps', x, 'in', 'var(--sym)']));
+    w.forEach(x => wires.push([a, 'worse', x, 'in', 'var(--caution)']));
+    cl.forEach(x => wires.push([a, 'clash', x.b, 'in', SEVC[x.c]]));
+    const col0 = [...(g.length ? [{ label: 'My genes' }, ...g.map(i => ({ i, size: 'tiny' }))] : []), ...(enz.length ? [{ label: 'Enzymes it rides on or changes' }, ...enz.map(i => ({ i, size: 'tiny' }))] : [])];
+    const col2 = [...(h.length ? [{ label: `Helps · <b>${h.length}</b>` }, ...h.map(i => ({ i, size: 'tiny' }))] : []),
+      ...(w.length ? [{ label: `May worsen · <b>${w.length}</b>` }, ...w.map(i => ({ i, size: 'tiny' }))] : []),
+      ...(cl.length ? [{ label: `Clashes with my stack · <b>${cl.length}</b>` }, ...cl.map(x => ({ i: x.b, size: 'tiny' }))] : [])];
+    return { cols: [col0, [{ i: a, size: 'full' }], col2], wires, title: nm(a) };
+  }
+  function layoutStack() {
+    const st = [...inUse].sort((a, b) => RANK[worstClash(a)] - RANK[worstClash(b)] || (NODES[b].sc ?? 0) - (NODES[a].sc ?? 0));
+    const syms = new Set(), wires = [];
+    st.forEach(a => { helps(a).forEach(s => { syms.add(s); wires.push([a, 'helps', s, 'in', 'var(--sym)']); }); worsens(a).forEach(s => { syms.add(s); wires.push([a, 'worse', s, 'in', 'var(--caution)']); }); });
+    const sy = [...syms].sort((a, b) => (NODES[b].pr ? 1 : 0) - (NODES[a].pr ? 1 : 0) || nm(a).localeCompare(nm(b)));
+    const rx = st.filter(a => NODES[a].rx), sup = st.filter(a => !NODES[a].rx);
+    return { cols: [[...(rx.length ? [{ label: `Prescriptions · <b>${rx.length}</b>` }, ...rx.map(i => ({ i, size: 'compact' }))] : []), ...(sup.length ? [{ label: `Supplements & other · <b>${sup.length}</b>` }, ...sup.map(i => ({ i, size: 'compact' }))] : [])],
+      [{ label: 'My symptoms they touch' }, ...sy.map(i => ({ i, size: 'tiny' }))]], wires, title: 'My stack' };
+  }
+  function grid(items, ncol, size) { const cols = Array.from({ length: ncol }, () => []); items.forEach((it, k) => cols[k % ncol].push(it.label ? it : { i: it, size })); return cols; }
+  function layoutSymptoms() {
+    const s = [...SY].sort((a, b) => (NODES[b].pr ? 1 : 0) - (NODES[a].pr ? 1 : 0) || helpers(b).length - helpers(a).length);
+    return { cols: grid(s, 4, 'compact'), wires: [], gridGap: 40, title: 'All my symptoms' };
+  }
+  function layoutInterventions() {
+    const ord = { unsafe: 2, caution: 1, safe: 0 };
+    const a = AG.filter(i => !inUse.has(i)).sort((x, y) => (ord[NODES[x].tier] ?? 3) - (ord[NODES[y].tier] ?? 3) || RANK[worstClash(y)] - RANK[worstClash(x)] || nm(x).localeCompare(nm(y)));
+    return { cols: grid(a, 5, 'compact'), wires: [], gridGap: 40, title: 'Interventions not in my stack · safest first' };
+  }
+  function layoutGenes() {
+    const wires = [], enz = new Set(), drugs = new Set();
+    const g = GE.filter(x => adj[x].some(e => e.c === 'pgx' || e.c === 'metab'));
+    for (const x of g) for (const e of adj[x]) {
+      const o = e.s === x ? e.d : e.s;
+      if (e.c === 'metab' && NODES[o].t === 'enzyme') { enz.add(o); wires.push([x, 'out', o, 'in', 'var(--gene)']); }
+      if (e.c === 'pgx' && NODES[o].t === 'agent') { drugs.add(o); wires.push([x, 'out', o, 'genes', 'var(--gene)']); }
+    }
+    for (const z of enz) for (const e of adj[z]) { const o = e.s === z ? e.d : e.s; if (e.c === 'metab' && NODES[o].t === 'agent') { drugs.add(o); wires.push([z, 'out', o, 'act', 'var(--steel)']); } }
+    const dr = [...drugs].sort((a, b) => (inUse.has(b) ? 1 : 0) - (inUse.has(a) ? 1 : 0) || nm(a).localeCompare(nm(b)));
+    return { cols: [[{ label: 'My genes' }, ...g.map(i => ({ i, size: 'tiny' }))], [{ label: 'Enzymes they change' }, ...[...enz].map(i => ({ i, size: 'tiny' }))], [{ label: 'Medicines on those genes or enzymes' }, ...dr.map(i => ({ i, size: 'medium' }))]], wires, title: 'Genes → enzymes → medicines' };
+  }
+
+  // ---------- render ----------
+  function currentLayout() {
+    if (state.focus != null) return NODES[state.focus].t === 'symptom' ? layoutSymptom(state.focus) : NODES[state.focus].t === 'agent' ? layoutAgent(state.focus) : null;
+    return { stack: layoutStack, symptoms: layoutSymptoms, interventions: layoutInterventions, genes: layoutGenes }[state.view]();
+  }
+  function render(keepView) {
+    const L = currentLayout();
+    if (!L) return;
+    const gapX = L.gridGap ?? 150, gapY = 22;
+    let html = '';
+    L.cols.forEach((col, ci) => col.forEach((it, k) => {
+      html += it.label ? `<div class="glabel" data-c="${ci}" data-k="${k}">${it.label}</div>` : card(it.i, it.size).replace('class="node', `data-c="${ci}" data-k="${k}" class="node`);
+    }));
+    nodesEl.innerHTML = html;
+    // measure and place column by column, centring each column vertically on the tallest
+    const els = [...nodesEl.children], cols = L.cols.map(() => []);
+    els.forEach(el => cols[+el.dataset.c].push(el));
+    const widths = cols.map(c => Math.max(0, ...c.map(el => el.offsetWidth)));
+    const heights = cols.map(c => c.reduce((h, el) => h + el.offsetHeight + (el.classList.contains('glabel') ? 8 : gapY), 0));
+    const maxH = Math.max(...heights);
+    let x = 0;
+    cols.forEach((c, ci) => {
+      let y = L.gridGap || maxH > 1400 ? 0 : (maxH - heights[ci]) / 2;
+      c.forEach(el => { if (el.classList.contains('glabel') && el !== c[0]) y += 14; el.style.left = x + 'px'; el.style.top = y + 'px'; y += el.offsetHeight + (el.classList.contains('glabel') ? 8 : gapY); });
+      x += widths[ci] + (widths[ci] ? gapX : 0);
+    });
+    WIRES = L.wires;
+    drawWires();
+    $('#crumb').innerHTML = state.focus != null ? `<a href="#${state.view}" style="color:inherit">${esc(viewName(state.view))}</a> › <b>${esc(L.title)}</b>` : `<b>${esc(L.title)}</b>`;
+    if (!keepView) fit();
+    renderBB(); renderIns();
+  }
+  const viewName = v => ({ stack: 'My stack', symptoms: 'Symptoms', interventions: 'Interventions', genes: 'Genes' }[v]);
+  function anchor(i, a, side) {
+    const nodes = nodesEl.querySelectorAll(`.node[data-i="${i}"]`);
+    if (!nodes.length) return null;
+    const node = nodes[0];
+    let el = node.querySelector(`[data-a="${a}"] .port.${side}`) || node.querySelector(`.port.${side}[data-a="${a}"]`) || node.querySelector(`.nh .port.${side}`);
+    const ref = el || node;
+    let x = 0, y = 0, cur = ref;
+    while (cur && cur !== nodesEl) { x += cur.offsetLeft; y += cur.offsetTop; cur = cur.offsetParent; }
+    if (el) { el.classList.add('on'); return [x + el.offsetWidth / 2, y + el.offsetHeight / 2]; }
+    return [side === 'r' ? x + node.offsetWidth : x, y + 16];
+  }
+  function drawWires() {
+    nodesEl.querySelectorAll('.port.on').forEach(p => p.classList.remove('on'));
+    const f = state.hover ?? state.sel;
+    let out = '';
+    for (const [a, aa, b, ba, col] of WIRES) {
+      const p = anchor(a, aa, 'r'), q = anchor(b, ba, 'l');
+      if (!p || !q) continue;
+      const dx = Math.max(60, Math.abs(q[0] - p[0]) * .5);
+      const cls = f == null ? '' : (a === f || b === f) ? 'hot' : 'dim';
+      out += `<path class="${cls}" stroke="${col}" d="M${p[0]},${p[1]} C${p[0] + dx},${p[1]} ${q[0] - dx},${q[1]} ${q[0]},${q[1]}"/>`;
+    }
+    wiresEl.innerHTML = out;
+    nodesEl.querySelectorAll('.node').forEach(el => el.classList.toggle('sel', +el.dataset.i === state.sel));
+  }
+
+  // ---------- pan / zoom ----------
+  function apply() {
+    world.style.transform = `translate(${T.x}px,${T.y}px) scale(${T.k})`;
+    const g = 24 * T.k, G = 120 * T.k;
+    board.style.backgroundSize = `${G}px ${G}px, ${G}px ${G}px, ${g}px ${g}px, ${g}px ${g}px`;
+    board.style.backgroundPosition = `${T.x}px ${T.y}px`;
+  }
+  function fit() {
+    const els = [...nodesEl.children];
+    if (!els.length) return;
+    let x1 = 0, y1 = 0;
+    els.forEach(el => { x1 = Math.max(x1, el.offsetLeft + el.offsetWidth); y1 = Math.max(y1, el.offsetTop + el.offsetHeight); });
+    const W = board.clientWidth, H = board.clientHeight, pad = 50;
+    T.k = Math.max(.55, Math.min(1, (W - 2 * pad) / x1));
+    T.x = Math.max(pad, (W - x1 * T.k) / 2); T.y = Math.max(pad - 10, (H - y1 * T.k) / 2);
+    if (y1 * T.k > H - 2 * pad) T.y = pad;
+    apply();
+  }
+  function zoomAt(f, cx, cy) { const k = Math.max(.2, Math.min(2.2, T.k * f)); T.x = cx - (cx - T.x) * k / T.k; T.y = cy - (cy - T.y) * k / T.k; T.k = k; apply(); }
+  board.addEventListener('wheel', ev => { ev.preventDefault(); const r = board.getBoundingClientRect();
+    if (ev.ctrlKey || ev.metaKey) zoomAt(Math.exp(-ev.deltaY * .01), ev.clientX - r.left, ev.clientY - r.top);
+    else { T.x -= ev.deltaX; T.y -= ev.deltaY; apply(); } }, { passive: false });
+  let pan = null;
+  board.addEventListener('pointerdown', ev => { if (ev.target.closest('.node, .zoombar, .sw')) return; pan = { x: ev.clientX, y: ev.clientY, tx: T.x, ty: T.y }; board.classList.add('panning'); board.setPointerCapture(ev.pointerId); });
+  board.addEventListener('pointermove', ev => { if (!pan) return; T.x = pan.tx + ev.clientX - pan.x; T.y = pan.ty + ev.clientY - pan.y; apply(); });
+  board.addEventListener('pointerup', () => { pan = null; board.classList.remove('panning'); });
+  $('#zin').onclick = () => zoomAt(1.25, board.clientWidth / 2, board.clientHeight / 2);
+  $('#zout').onclick = () => zoomAt(.8, board.clientWidth / 2, board.clientHeight / 2);
+  $('#zfit').onclick = fit;
+  new ResizeObserver(() => fit()).observe(board);
+
+  // ---------- node interaction ----------
+  nodesEl.addEventListener('change', ev => { const t = ev.target.closest('[data-tog]'); if (t) toggle(+t.dataset.tog); });
+  nodesEl.addEventListener('click', ev => {
+    if (ev.target.closest('.sw')) return;
+    const el = ev.target.closest('.node'); if (!el) return;
+    open(+el.dataset.i);
+  });
+  nodesEl.addEventListener('keydown', ev => { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.classList.contains('node')) { ev.preventDefault(); open(+ev.target.dataset.i); } });
+  nodesEl.addEventListener('pointerover', ev => { const el = ev.target.closest('.node'); const h = el ? +el.dataset.i : null; if (h !== state.hover) { state.hover = h; drawWires(); } });
+  nodesEl.addEventListener('pointerleave', () => { state.hover = null; drawWires(); });
+  function open(i) {
+    const t = NODES[i].t;
+    state.sel = i;
+    if (t === 'agent' || t === 'symptom') { if (state.focus === i) { renderIns(); drawWires(); return; } state.focus = i; location.hash = (t === 'agent' ? 'a-' + akey(i) : 's-' + NODES[i].id.slice(8)).replace(/[^A-Za-z0-9-]/g, '-'); }
+    else { renderIns(); drawWires(); }
+  }
+  function toggle(i) { inUse.has(i) ? inUse.delete(i) : inUse.add(i); render(true); }
+
+  // ---------- routing ----------
+  function route() {
+    const h = location.hash.slice(1);
+    if (['stack', 'symptoms', 'interventions', 'genes'].includes(h)) { state.view = h; state.focus = null; }
+    else if (h.startsWith('a-')) { const i = AG.find(i => akey(i).replace(/[^A-Za-z0-9-]/g, '-') === h.slice(2)); if (i != null) { state.focus = i; state.sel = i; } }
+    else if (h.startsWith('s-')) { const i = SY.find(i => NODES[i].id.slice(8).replace(/[^A-Za-z0-9-]/g, '-') === h.slice(2)); if (i != null) { state.focus = i; state.sel = i; } }
+    else { state.view = 'stack'; state.focus = null; }
+    document.querySelectorAll('.tabs a').forEach(a => a.setAttribute('aria-current', a.dataset.v === state.view && state.focus == null ? 'page' : 'false'));
+    render(false);
+  }
+  window.addEventListener('hashchange', route);
+
+  // ---------- blackboard ----------
+  function diff() { return { add: [...inUse].filter(i => !saved.has(i)), rem: [...saved].filter(i => !inUse.has(i)) }; }
+  function renderBB() {
+    const d = diff(), dirty = d.add.length + d.rem.length > 0, f = state.bbf.toLowerCase();
+    const row = i => { const n = NODES[i]; return `<li class="${inUse.has(i) !== saved.has(i) ? 'changed' : ''}"><label class="sw"><input type="checkbox" data-btog="${i}" ${inUse.has(i) ? 'checked' : ''} aria-label="In use: ${esc(n.n)}"><span></span></label><span class="dot" style="--c:${tierC(n)}"></span><button class="nm" data-open="${i}" title="${esc(n.n)}">${esc(n.n)}</button><span class="sc" style="--c:${tierC(n)}">${n.sc ?? '?'}</span></li>`; };
+    const ord = { unsafe: 0, caution: 1, safe: 2 };
+    const list = AG.filter(i => !f || NODES[i].n.toLowerCase().includes(f) || (NODES[i].c || '').toLowerCase().includes(f));
+    const on = list.filter(i => inUse.has(i)).sort((a, b) => (NODES[b].rx ? 1 : 0) - (NODES[a].rx ? 1 : 0) || nm(a).localeCompare(nm(b)));
+    const off = list.filter(i => !inUse.has(i)).sort((a, b) => (ord[NODES[a].tier] ?? 3) - (ord[NODES[b].tier] ?? 3) || nm(a).localeCompare(nm(b)));
+    $('#bbs').innerHTML = `
+      <div class="status ${dirty ? 'dirty' : ''}">${dirty ? '<b>What-if</b>, not saved. Cards and clash wires show this stack.' : record ? (record.source === 'record' ? `Matches my saved record${record.current.saved ? ' (' + esc(record.current.saved.replace('T', ' ')) + ')' : ''}.` : 'Matches my prescription and product cards (no saved record yet).') : 'Showing the stack from my cards.'}
+        ${dirty ? `<div class="diff">${d.add.map(i => `<span class="add">+${esc(nm(i))}</span>`).join(' ')} ${d.rem.map(i => `<span class="rem">−${esc(nm(i))}</span>`).join(' ')}</div>` : ''}</div>
+      ${LOCAL ? `<input id="savenote" placeholder="Note for this change (optional)" value="${esc(state.note || '')}">` : ''}
+      <div class="btns"><button class="btn" id="reset" ${dirty ? '' : 'disabled'}>Reset to record</button><button class="btn primary" id="save" ${dirty && LOCAL ? '' : 'disabled'}>Save as actual record</button></div>
+      ${LOCAL ? '<p class="bb-note">Saving writes <code>records/regimen.json</code> and rebuilds the graph and safety scores (about a minute).</p>' : '<p class="bb-note">This is the read-only copy. To save, run <code>python3 -I tools/graph_serve.py</code> and open the local page.</p>'}
+      <input id="bbfilter" type="search" placeholder="Filter interventions…" value="${esc(state.bbf)}" aria-label="Filter interventions">
+      <div class="bb-group">In use · ${on.length}</div><ul class="bb-list">${on.map(row).join('')}</ul>
+      <div class="bb-group">Not in use · ${off.length}</div><ul class="bb-list">${off.map(row).join('')}</ul>`;
+    const bbs = $('#bbs');
+    bbs.querySelectorAll('[data-btog]').forEach(c => c.onchange = () => toggle(+c.dataset.btog));
+    bbs.querySelectorAll('[data-open]').forEach(b => b.onclick = () => open(+b.dataset.open));
+    const bf = $('#bbfilter'); bf.oninput = () => { state.bbf = bf.value; const pos = bf.selectionStart; renderBB(); const nb = $('#bbfilter'); nb.focus(); nb.setSelectionRange(pos, pos); };
+    const sn = $('#savenote'); if (sn) sn.oninput = () => state.note = sn.value;
+    $('#reset').onclick = () => { inUse = new Set(saved); render(true); };
+    $('#save').onclick = save;
+  }
+  function toast(msg, ms) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.h); if (ms) toast.h = setTimeout(() => t.hidden = true, ms); }
+  async function save() {
+    const btn = $('#save'); btn.disabled = true; btn.textContent = 'Saving and rebuilding…';
+    toast('Saving the record and rebuilding the graph and safety scores…');
+    try {
+      const r = await fetch('/api/regimen', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ in_use: [...inUse].map(akey), note: state.note || '' }) });
+      const j = await r.json();
+      if (!j.ok) throw new Error(j.error || 'rebuild failed; see the server terminal');
+      state.note = '';
+      await loadAll(); model(); route();
+      toast('Saved. The record, graph and safety scores now use this stack.', 5000);
+    } catch (e) { toast('Not saved: ' + e.message, 8000); renderBB(); }
+  }
+
+  // ---------- inspector ----------
+  function li(o, meta, e, extra) {
+    const n = NODES[o];
+    return `<li class="li" style="--c:${hcol(n)}"><div class="t"><button class="go" data-open="${o}">${esc(nm(o))}</button>${n.tier ? `<span class="tier" style="--c:${tierC(n)}">${n.tier} ${n.sc}/5</span>` : ''}${inUse.has(o) ? '<span class="chip">in use</span>' : ''}</div>
+      ${meta ? `<div class="m">${meta}</div>` : ''}${extra || ''}
+      ${e && e.q ? `<details><summary>Quote${e.n > 1 ? ' (1 of ' + e.n + ')' : ''}</summary><blockquote>${esc(e.q)}</blockquote><div class="src">${esc(e.src)}</div></details>` : ''}</li>`;
+  }
+  const emeta = e => esc(e.t) + (e.l ? ' · ' + esc(e.l) : '') + ' · ' + esc(e.b) + (e.r ? ' · ' + esc(e.r) : '');
+  function edgesTo(i, c) { const m = new Map(); for (const e of adj[i]) if (c.includes(e.c)) { const o = e.s === i ? e.d : e.s; if (!m.has(o)) m.set(o, e); } return [...m]; }
+  function renderIns() {
+    const i = state.sel, P = $('#ins');
+    if (i == null) { P.innerHTML = `<p class="muted">Click any card to inspect it. Medicines and symptoms open as flowcharts; flip the switch on a card, or in the blackboard, to try a what-if stack.</p>
+      <div class="sec"><h4>Reading a card</h4><ul>
+      <li class="li" style="--c:var(--unsafe)"><b>Title bar colour</b> <span class="m">red unsafe · amber caution · green safe · cyan symptom · violet gene</span></li>
+      <li class="li" style="--c:var(--steel)"><b>⬢ number</b> <span class="m">concern score 1–5 (6 − ORCA class of the worst driver)</span></li>
+      <li class="li" style="--c:var(--gold)"><b>IN USE / WHAT-IF tags</b> <span class="m">gold: in my saved stack · blue: added in this what-if · red: stopped in this what-if</span></li>
+      <li class="li" style="--c:var(--caution)"><b>Clashes row</b> <span class="m">live check against the what-if stack from interaction edges: Major, Caution, Minor</span></li></ul></div>`; return bind(P); }
+    const n = NODES[i], c = CARDS[akey(i)] || {};
+    let h = `<div class="ins-h"><span class="gem" style="--c:${hcol(n)};background:${hcol(n)}">${n.t === 'agent' ? (n.sc ?? '?') : '◆'}</span><div><h3>${esc(nm(i))}</h3><div class="m muted">${esc(n.t === 'agent' ? [n.k, n.c].filter(Boolean).join(' · ') : n.t === 'symptom' ? 'my symptom' + (n.pr ? ' · priority: ' + n.pr : '') : n.t)}</div></div></div>`;
+    if (n.t === 'agent') {
+      h += `<div class="sec"><h4>Risk assessment</h4><p><span class="tier" style="--c:${tierC(n)}">${esc((n.tier || '').toUpperCase())} ${n.sc}/5</span> · ${esc(n.h || '')}</p><ul>${(c.drv || []).map(d => `<li class="li" style="--c:${d.c >= 4 ? 'var(--unsafe)' : d.c === 3 ? 'var(--caution)' : 'var(--safe)'}"><div class="t"><b>${esc(d.cp)}</b><span class="m">${d.c}/5${d.p ? ' · provisional' : ''}</span></div><div class="m">${esc(d.o || '')}${d.f ? ' · ' + esc(d.f) : ''}</div>${d.q ? `<details><summary>Quote</summary><blockquote>${esc(d.q)}</blockquote></details>` : ''}</li>`).join('')}</ul></div>`;
+      const cl = clashes(i);
+      h += `<div class="sec"><h4>Clashes with my ${diff().add.length + diff().rem.length ? 'what-if ' : ''}stack · ${cl.length}</h4><ul>${cl.map(x => li(x.b, `<span style="color:${SEVC[x.c]}">${SEVL[x.c]}</span> · ${x.es.length} source${x.es.length > 1 ? 's' : ''} · ${emeta(x.es[0])}`, x.es[0])).join('') || '<li class="muted">None found in the graph.</li>'}</ul></div>`;
+      h += `<div class="sec"><h4>How it works</h4><ul>${(c.mech || []).map(m => `<li class="li" style="--c:var(--steel)"><b>${esc(m.t)}</b> <span class="m">${esc(m.a)} · ${esc((m.g || []).join(', '))}</span></li>`).join('') || '<li class="muted">No ChEMBL mechanism.</li>'}${(c.enz || []).map(x => `<li class="li" style="--c:var(--steel)"><b>${esc(x.e)}</b> <span class="m">${esc(x.r.replace('_', ' '))}${x.s ? ' · ' + esc(x.s) : ''}</span></li>`).join('')}</ul></div>`;
+      for (const g of c.guide || []) h += `<div class="sec"><h4>What the guide says · ${esc(g.nm)}</h4>${g.hf ? `<p><b>Helpful for:</b> ${esc(g.hf)}</p>` : ''}${g.nt ? `<p>${esc(g.nt)}</p>` : ''}${g.sm ? `<p class="muted">${esc(g.sm)}</p>` : ''}${(g.tr || []).map(t => `<p class="m">TreatMe: ${t.p}% of ${t.n}${t.pop ? ' (' + esc(t.pop) + ')' : ''} reported moderate to much better. Self-reported, uncontrolled; not efficacy.</p>`).join('')}</div>`;
+      if (!(c.guide || []).length) h += `<div class="sec"><h4>What the guide says</h4><p class="muted">Not in the treatment guide.</p></div>`;
+      h += `<div class="sec"><h4>Symptoms it may help</h4><ul>${edgesTo(i, ['addr']).map(([o, e]) => li(o, emeta(e), e)).join('') || '<li class="muted">None of my symptom cards.</li>'}</ul></div>`;
+      h += `<div class="sec"><h4>Symptoms it may worsen</h4><ul>${edgesTo(i, ['worse', 'listed']).map(([o, e]) => li(o, (e.c === 'worse' ? 'warning / guide / my notes · ' : 'listed side effect · ') + emeta(e), e)).join('') || '<li class="muted">None found.</li>'}</ul></div>`;
+      h += `<div class="sec"><h4>Genes</h4><ul>${(c.pgx || []).map(p => `<li class="li" style="--c:var(--gene)"><div class="t"><b>${esc(p.g)}</b><span class="m">${esc(p.t)}${p.l ? ' · ' + esc(p.l) : ''}${p.m ? ' · match: ' + esc(p.m) : ''}</span></div>${p.q ? `<details><summary>Quote</summary><blockquote>${esc(p.q)}</blockquote></details>` : ''}</li>`).join('') || '<li class="muted">No gene links.</li>'}</ul></div>`;
+      if (c.prod?.length) h += `<div class="sec"><h4>Products I have</h4><p>${c.prod.map(esc).join(' · ')}</p></div>`;
+      if (c.gaps?.length) h += `<div class="sec"><h4>Data gaps</h4><p class="muted">${c.gaps.map(g => esc(typeof g === 'string' ? g : JSON.stringify(g))).join(' · ')}</p></div>`;
+    } else if (n.t === 'symptom') {
+      h += `<div class="sec"><p>${esc(n.st || '')}${n.dm ? ' · ' + esc(n.dm) : ''}</p></div>`;
+      const hs = edgesTo(i, ['addr']);
+      h += `<div class="sec"><h4>Using now</h4><ul>${hs.filter(([o]) => inUse.has(o)).map(([o, e]) => li(o, emeta(e), e)).join('') || '<li class="muted">Nothing in my stack is linked to it.</li>'}</ul></div>`;
+      h += `<div class="sec"><h4>Options</h4><ul>${hs.filter(([o]) => !inUse.has(o)).sort((a, b) => RANK[worstClash(a[0])] - RANK[worstClash(b[0])]).map(([o, e]) => { const cl = clashes(o); return li(o, cl.length ? cl.slice(0, 4).map(x => `<span style="color:${SEVC[x.c]}">${SEVL[x.c]}</span> with ${esc(nm(x.b))}`).join(' · ') : '<span style="color:var(--safe)">no clash with my stack</span>', e); }).join('') || '<li class="muted">No guide-linked options.</li>'}</ul></div>`;
+      h += `<div class="sec"><h4>May make it worse</h4><ul>${edgesTo(i, ['worse']).map(([o, e]) => li(o, emeta(e), e)).join('') || '<li class="muted">None found.</li>'}</ul></div>`;
+    } else {
+      const g = {}; for (const e of adj[i]) (g[e.t] ||= []).push(e);
+      h += Object.entries(g).map(([t, es]) => `<div class="sec"><h4>${esc(t)} · ${es.length}</h4><ul>${es.slice(0, 60).map(e => li(e.s === i ? e.d : e.s, emeta(e), e)).join('')}</ul></div>`).join('');
+    }
+    P.innerHTML = h; bind(P);
+  }
+  function bind(P) { P.querySelectorAll('[data-open]').forEach(b => b.onclick = () => open(+b.dataset.open)); }
+
+  // ---------- search ----------
+  const q = $('#q'), qres = $('#qres');
+  const rk = t => ({ agent: 0, symptom: 1, genotype: 2 }[t] ?? 3);
+  q.addEventListener('input', () => {
+    const s = q.value.trim().toLowerCase();
+    if (s.length < 2) { qres.hidden = true; return; }
+    const m = NODES.map((n, i) => i).filter(i => nm(i).toLowerCase().includes(s)).sort((a, b) => rk(NODES[a].t) - rk(NODES[b].t)).slice(0, 12);
+    qres.innerHTML = m.length ? m.map(i => `<li><button type="button" data-i="${i}">${esc(nm(i))}<small>${esc(NODES[i].t)}</small></button></li>`).join('') : '<li class="muted" style="padding:6px 8px">No match</li>';
+    qres.hidden = false;
+    qres.querySelectorAll('button').forEach(b => b.onclick = () => { qres.hidden = true; q.value = ''; open(+b.dataset.i); });
+  });
+  q.addEventListener('keydown', ev => { if (ev.key === 'Enter') qres.querySelector('button')?.click(); if (ev.key === 'Escape') qres.hidden = true; });
+  document.addEventListener('click', ev => { if (!ev.target.closest('.search')) qres.hidden = true; });
+
+  document.fonts?.ready.then(() => render(true));
+  route();
+})();
+</script>

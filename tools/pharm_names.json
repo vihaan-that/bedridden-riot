@@ -1,0 +1,467 @@
+{
+ "_note": "Ingredient names per target (tools/targets.json id) used to look agents up in ChEMBL, CPIC/ClinPGx, DDInter and OnSIDES. Lowercase INN / RxNorm ingredient names. 'chembl' overrides the ChEMBL pref_name when it differs; 'chembl_fallback' is tried when the first has no mechanism rows (e.g. racemate). Empty list = no molecular identity (procedure, lifestyle, mixed biologic). 'match_terms' (optional) replaces the automatic name list when scanning text; non-drug interventions are only matched through it.",
+ "naltrexone-low-dose": {
+  "ingredients": [
+   "naltrexone"
+  ]
+ },
+ "propranolol": {
+  "ingredients": [
+   "propranolol"
+  ]
+ },
+ "beta-blockers": {
+  "ingredients": [
+   "propranolol",
+   "metoprolol",
+   "nebivolol"
+  ],
+  "class_only": true
+ },
+ "ivabradine": {
+  "ingredients": [
+   "ivabradine"
+  ]
+ },
+ "midodrine": {
+  "ingredients": [
+   "midodrine"
+  ]
+ },
+ "pyridostigmine": {
+  "ingredients": [
+   "pyridostigmine"
+  ]
+ },
+ "ketotifen": {
+  "ingredients": [
+   "ketotifen"
+  ]
+ },
+ "cromolyn": {
+  "ingredients": [
+   "cromolyn"
+  ],
+  "chembl": [
+   "CROMOLYN SODIUM",
+   "CROMOGLICIC ACID"
+  ]
+ },
+ "acyclovir": {
+  "ingredients": [
+   "acyclovir"
+  ],
+  "chembl": [
+   "ACYCLOVIR"
+  ]
+ },
+ "valacyclovir": {
+  "ingredients": [
+   "valacyclovir"
+  ],
+  "chembl": [
+   "VALACYCLOVIR"
+  ],
+  "chembl_fallback": [
+   "ACYCLOVIR"
+  ]
+ },
+ "tenofovir": {
+  "ingredients": [
+   "tenofovir disoproxil"
+  ],
+  "chembl": [
+   "TENOFOVIR DISOPROXIL FUMARATE",
+   "TENOFOVIR DISOPROXIL"
+  ],
+  "chembl_fallback": [
+   "TENOFOVIR"
+  ]
+ },
+ "valganciclovir": {
+  "ingredients": [
+   "valganciclovir"
+  ],
+  "chembl_fallback": [
+   "GANCICLOVIR"
+  ]
+ },
+ "nirmatrelvir-ritonavir": {
+  "ingredients": [
+   "nirmatrelvir",
+   "ritonavir"
+  ]
+ },
+ "ensitrelvir": {
+  "ingredients": [
+   "ensitrelvir"
+  ]
+ },
+ "maraviroc": {
+  "ingredients": [
+   "maraviroc"
+  ]
+ },
+ "clopidogrel": {
+  "ingredients": [
+   "clopidogrel"
+  ]
+ },
+ "immunoglobulin": {
+  "ingredients": [],
+  "note": "polyclonal human immunoglobulin: no single molecular target"
+ },
+ "sirolimus": {
+  "ingredients": [
+   "sirolimus"
+  ]
+ },
+ "aripiprazole-low-dose": {
+  "ingredients": [
+   "aripiprazole"
+  ]
+ },
+ "modafinil": {
+  "ingredients": [
+   "modafinil"
+  ],
+  "chembl_fallback": [
+   "ARMODAFINIL"
+  ]
+ },
+ "guanfacine": {
+  "ingredients": [
+   "guanfacine"
+  ]
+ },
+ "n-acetylcysteine": {
+  "ingredients": [
+   "acetylcysteine"
+  ]
+ },
+ "trazodone": {
+  "ingredients": [
+   "trazodone"
+  ]
+ },
+ "glp1-agonists": {
+  "ingredients": [
+   "semaglutide",
+   "tirzepatide"
+  ]
+ },
+ "nattokinase": {
+  "ingredients": [
+   "nattokinase"
+  ]
+ },
+ "lumbrokinase": {
+  "ingredients": [
+   "lumbrokinase"
+  ]
+ },
+ "h1-antihistamines": {
+  "ingredients": [
+   "cetirizine",
+   "fexofenadine",
+   "loratadine"
+  ]
+ },
+ "famotidine": {
+  "ingredients": [
+   "famotidine"
+  ]
+ },
+ "oxaloacetate": {
+  "ingredients": [
+   "oxaloacetic acid"
+  ],
+  "chembl": [
+   "OXALOACETIC ACID"
+  ]
+ },
+ "nicotine-patch": {
+  "ingredients": [
+   "nicotine"
+  ]
+ },
+ "pacing": {
+  "ingredients": []
+ },
+ "salt-fluid-loading": {
+  "ingredients": [
+   "sodium chloride"
+  ],
+  "onsides": false,
+  "note": "sodium chloride labels are IV fluids/irrigation, not oral salt loading",
+  "match_terms": [
+   "salt loading",
+   "salt tablets",
+   "salt supplementation",
+   "sodium supplementation",
+   "high-sodium diet",
+   "high sodium diet",
+   "sodium intake",
+   "salt intake",
+   "fluid loading"
+  ]
+ },
+ "compression-garments": {
+  "ingredients": []
+ },
+ "lymphatic-drainage": {
+  "ingredients": []
+ },
+ "stellate-ganglion-block": {
+  "ingredients": [
+   "bupivacaine",
+   "ropivacaine"
+  ],
+  "note": "local anaesthetics used for the block"
+ },
+ "hbot": {
+  "ingredients": [
+   "oxygen"
+  ],
+  "match_terms": [
+   "hyperbaric oxygen"
+  ]
+ },
+ "coq10": {
+  "ingredients": [
+   "ubidecarenone"
+  ],
+  "chembl": [
+   "UBIDECARENONE"
+  ],
+  "aliases": [
+   "coenzyme q10",
+   "ubiquinone"
+  ]
+ },
+ "l-arginine": {
+  "ingredients": [
+   "arginine"
+  ],
+  "chembl": [
+   "ARGININE"
+  ]
+ },
+ "omega-3": {
+  "ingredients": [
+   "omega-3-acid ethyl esters",
+   "icosapent ethyl",
+   "docosahexaenoic acid",
+   "eicosapentaenoic acid"
+  ],
+  "chembl": [
+   "OMEGA-3-ACID ETHYL ESTERS",
+   "ICOSAPENT ETHYL",
+   "DOCONEXENT"
+  ],
+  "aliases": [
+   "fish oil",
+   "omega-3 fatty acids"
+  ]
+ },
+ "selenium": {
+  "ingredients": [
+   "selenium",
+   "sodium selenite",
+   "selenious acid"
+  ],
+  "chembl": [
+   "SELENIOUS ACID",
+   "SODIUM SELENITE"
+  ]
+ },
+ "zinc": {
+  "ingredients": [
+   "zinc",
+   "zinc oxide",
+   "zinc sulfate",
+   "zinc gluconate"
+  ],
+  "chembl": [
+   "ZINC SULFATE",
+   "ZINC OXIDE",
+   "ZINC GLUCONATE"
+  ]
+ },
+ "methylcobalamin": {
+  "ingredients": [
+   "methylcobalamin",
+   "cyanocobalamin"
+  ],
+  "chembl": [
+   "MECOBALAMIN",
+   "CYANOCOBALAMIN"
+  ],
+  "aliases": [
+   "vitamin b12",
+   "mecobalamin"
+  ]
+ },
+ "alpha-lipoic-acid": {
+  "ingredients": [
+   "thioctic acid",
+   "alpha-lipoic acid"
+  ],
+  "chembl": [
+   "THIOCTIC ACID",
+   "LIPOIC ACID"
+  ],
+  "aliases": [
+   "lipoic acid"
+  ]
+ },
+ "benfotiamine": {
+  "ingredients": [
+   "benfotiamine",
+   "thiamine"
+  ],
+  "chembl": [
+   "BENFOTIAMINE"
+  ],
+  "chembl_fallback": [
+   "THIAMINE"
+  ]
+ },
+ "inositol": {
+  "ingredients": [
+   "inositol"
+  ],
+  "chembl": [
+   "INOSITOL"
+  ]
+ },
+ "chromium": {
+  "ingredients": [
+   "chromium picolinate",
+   "chromium"
+  ],
+  "chembl": [
+   "CHROMIUM PICOLINATE",
+   "CHROMIC CHLORIDE"
+  ]
+ },
+ "pyridoxine": {
+  "ingredients": [
+   "pyridoxine"
+  ],
+  "chembl": [
+   "PYRIDOXINE",
+   "PYRIDOXINE HYDROCHLORIDE"
+  ],
+  "aliases": [
+   "vitamin b6"
+  ]
+ },
+ "folic-acid": {
+  "ingredients": [
+   "folic acid"
+  ],
+  "chembl": [
+   "FOLIC ACID"
+  ]
+ },
+ "vitamin-d": {
+  "ingredients": [
+   "cholecalciferol",
+   "vitamin d"
+  ],
+  "chembl": [
+   "CHOLECALCIFEROL"
+  ],
+  "aliases": [
+   "vitamin d3"
+  ]
+ },
+ "calcium": {
+  "ingredients": [
+   "calcium carbonate",
+   "calcium"
+  ],
+  "chembl": [
+   "CALCIUM CARBONATE"
+  ]
+ },
+ "vitamin-k2": {
+  "ingredients": [
+   "menaquinone",
+   "menatetrenone",
+   "vitamin k"
+  ],
+  "chembl": [
+   "MENATETRENONE",
+   "PHYTONADIONE"
+  ],
+  "aliases": [
+   "vitamin k2",
+   "mk-7"
+  ]
+ },
+ "gaba": {
+  "ingredients": [
+   "gamma-aminobutyric acid"
+  ],
+  "chembl": [
+   "GAMMA-AMINOBUTYRIC ACID",
+   "AMINOBUTYRIC ACID"
+  ],
+  "aliases": [
+   "gaba"
+  ]
+ },
+ "butyrate": {
+  "ingredients": [
+   "sodium butyrate",
+   "butyric acid"
+  ],
+  "chembl": [
+   "SODIUM BUTYRATE",
+   "BUTYRIC ACID"
+  ]
+ },
+ "glutamine": {
+  "ingredients": [
+   "glutamine"
+  ],
+  "chembl": [
+   "GLUTAMINE"
+  ]
+ },
+ "inulin": {
+  "ingredients": [
+   "inulin"
+  ],
+  "chembl": [
+   "INULIN"
+  ]
+ },
+ "probiotics": {
+  "ingredients": [],
+  "note": "live organisms; no molecular identity"
+ },
+ "carnosine": {
+  "ingredients": [
+   "carnosine"
+  ],
+  "chembl": [
+   "CARNOSINE"
+  ]
+ },
+ "same": {
+  "ingredients": [
+   "ademetionine",
+   "s-adenosylmethionine"
+  ],
+  "chembl": [
+   "ADEMETIONINE"
+  ],
+  "aliases": [
+   "SAMe",
+   "S-adenosyl-L-methionine"
+  ]
+ }
+}

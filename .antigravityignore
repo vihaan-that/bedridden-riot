@@ -1,0 +1,26 @@
+# Noise for @-completion. Not a security boundary by itself:
+# .agents/hooks/read_guard.py reads this file and denies the agent's own reads of these paths.
+# Later lines win; "!path" re-allows a sub-path for the hook (agy's @-completion may still hide it).
+# Scripts (python3 -I tools/...) still read everything; only the agent's direct reads are blocked.
+.env
+.env.*
+*.key
+inbox/
+**/.venv/
+**/__pycache__/
+**/s2cache/
+survey/pull-log.txt
+survey/abstracts.jsonl
+*.pdf
+*.bak*
+.tmp_*
+# generated: query with tools/graph_walk.py or queue_view.py instead
+graph/
+viewer/*.json
+analysis/safety-queue.json
+# pharmacology captures (clinpgx files reach 1.1 MB); cited PubMed/PMC captures stay readable
+raw/pharm/
+!raw/pharm/pubmed/
+!raw/pharm/pmc/
+!raw/pharm/frameworks/
+kb-export/
